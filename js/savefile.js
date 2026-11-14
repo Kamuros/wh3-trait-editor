@@ -25,7 +25,7 @@
 
     for (const ch of result.characters) {
       ch.id = model.characters.length;
-      ch.innateKey = ch.innateKeys.length === 1 ? ch.innateKeys[0] : null; // null = ambiguous, never edited
+      ch.innateKey = ch.innateKeys.length === 1 ? ch.innateKeys[0] : null; // null = absent or ambiguous, never edited
       model.characters.push(ch);
     }
 

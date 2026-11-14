@@ -67,7 +67,7 @@
       refresh();
       el('summary-section').hidden = false; el('technical-section').hidden = false;
       const available = Boolean(state.model.playerFaction);
-      status('compatibility', state.model.editBlockers.length ? state.model.editBlockers.join(' ') : `${state.model.gameVersion}. Structural tests passed on one sample only; DLC/mod eligibility and in-game results are not guaranteed.`, state.model.editBlockers.length ? 'error' : 'note');
+      status('compatibility', state.model.editBlockers.length ? state.model.editBlockers.join(' ') : `${state.model.gameVersion}. Structural tests cover supplied samples only; DLC/mod eligibility and in-game results are not guaranteed.`, state.model.editBlockers.length ? 'error' : 'note');
       el('edit-section').hidden = !available; el('export-section').hidden = !available;
       status('status', available ? `Loaded ${file.name}.` : 'The player faction could not be identified. Editing is disabled; see Technical details.', available ? 'ok' : 'error');
     } catch (err) { console.error(err); status('status', `Could not read this file: ${err.message} Select a supported .save file; keep the original unchanged.`, 'error'); }
@@ -78,7 +78,8 @@
     state.pools = Save.buildPools(model.characters, state.subtypeOrdinal);
     el('faction-name').textContent = Labels.resolve(state.labels, 'factions_screen_name_' + model.playerFaction) || model.playerFactionLabel || model.playerFaction || 'Player faction not identified';
     const active = model.playerCharacters.filter(c => c.active).length;
-    el('summary').textContent = `${active} active character(s) with innate traits. ${model.playerCharacters.length - active} additional faction records are hidden unless you include reserve / inactive records.`;
+    const withoutTrait = model.playerCharacters.filter(c => c.active && !c.innateKeys.length).length;
+    el('summary').textContent = `${active} active character(s). ${withoutTrait} without a recognised innate trait (read-only). ${model.playerCharacters.length - active} additional faction records are hidden unless you include reserve / inactive records.`;
     el('diagnostics').textContent = [
       `Player faction: ${model.playerFaction || 'unknown'}`,
       `Local faction comes from CAMPAIGN_SETUP_LOCAL, with SAVE_GAME_HEADER as fallback.`,
@@ -88,13 +89,13 @@
     ].join('\n');
     renderTable(); renderPending();
   }
-  function visibleCharacters() {
+  function visibleCharacters(includeInactive = el('inactive').checked) {
     const role = el('role').value, query = el('search').value.trim().toLowerCase();
     return state.model.playerCharacters.filter(ch => {
-      if (!el('inactive').checked && !ch.active) return false;
+      if (!includeInactive && !ch.active) return false;
       if (role === 'lords' && type(ch) !== Save.LORD_AGENT_TYPE) return false;
       if (role === 'heroes' && type(ch) === Save.LORD_AGENT_TYPE) return false;
-      return !query || [Labels.character(state.labels, ch), Labels.subtype(state.labels, subtype(ch)), ...ch.innateKeys.map(trait)].join(' ').toLowerCase().includes(query);
+      return !query || [ch.detailsId, Labels.character(state.labels, ch), Labels.subtype(state.labels, subtype(ch)), subtype(ch), ...ch.innateKeys, ...ch.innateKeys.map(trait)].join(' ').toLowerCase().includes(query);
     });
   }
   function cell(row, text, detail) {
@@ -104,18 +105,19 @@
   }
   function buildRow(ch) {
     const row = document.createElement('tr'); row.classList.toggle('changed', state.edits.has(ch));
-    const name = cell(row, Labels.character(state.labels, ch), ch.active ? '' : 'Reserve / inactive record');
+    const name = cell(row, Labels.character(state.labels, ch), [Labels.needsNameData(state.labels, ch) ? 'Needs matching game / mod language data' : `ID ${ch.detailsId ?? ch.id}`, ch.active ? '' : 'Reserve / inactive record'].filter(Boolean).join(' · '));
     name.title = (ch.nameParts || []).map(p => p.key || p.text).filter(Boolean).join(' · ');
     cell(row, Labels.subtype(state.labels, subtype(ch)), type(ch) === 'general' ? 'Lord' : 'Hero').title = subtype(ch);
-    cell(row, ch.innateKey ? trait(ch.innateKey) : 'Multiple innate traits — editing disabled').title = ch.innateKeys.join(', ');
+    cell(row, ch.innateKey ? trait(ch.innateKey) : ch.innateKeys.length ? 'Multiple innate traits' : 'No recognised innate trait', ch.innateKey && !Labels.hasTraitLabel(state.labels, ch.innateKey) ? 'Approximate label from game ID' : '').title = ch.innateKeys.join(', ');
     const td = cell(row, ''), opts = options(ch);
     if (state.model.editBlockers.length) td.textContent = 'Read-only — see version notice';
+    else if (!ch.innateKey) td.textContent = 'Read-only — no single innate trait to replace';
     else if (opts.length < 2) td.textContent = 'No alternative found in this save';
     else {
       const select = document.createElement('select'); select.setAttribute('aria-label', `New trait for ${Labels.character(state.labels, ch)}`);
       for (const { key } of opts) {
         const option = document.createElement('option'); option.value = key;
-        option.textContent = trait(key) + (key === ch.innateKey ? ' (current)' : ''); option.title = key;
+        option.textContent = trait(key) + (Labels.hasTraitLabel(state.labels, key) ? '' : ' [approx.]') + (key === ch.innateKey ? ' (current)' : ''); option.title = key;
         select.appendChild(option);
       }
       select.value = state.edits.get(ch) || ch.innateKey;
@@ -130,8 +132,13 @@
   }
   function renderTable() {
     const visible = visibleCharacters();
+    const missing = visible.filter(ch => Labels.needsNameData(state.labels, ch)).length;
+    el('name-coverage').textContent = missing ? `${missing} of ${visible.length} listed character names need matching language data. Load your game language pack and any relevant mod translations above; names cannot be reconstructed from numeric IDs.` : `${visible.length} listed character name(s) resolved.`;
+    el('language-link').hidden = !missing;
     el('rows').replaceChildren(...visible.slice(0, 1000).map(buildRow));
     el('table-note').textContent = visible.length ? `${visible.length} character(s)${visible.length > 1000 ? ' — showing the first 1,000; narrow your search' : ''}.` : 'No characters match. Try another filter or include reserve / inactive records.';
+    const hidden = el('inactive').checked ? 0 : visibleCharacters(true).length - visible.length;
+    if (hidden) el('table-note').textContent += ` ${hidden} matching reserve / inactive record(s) are hidden. Select “Include reserve / inactive records” to see them.`;
   }
   function renderPending() {
     el('pending').textContent = state.edits.size ? `${state.edits.size} change(s) selected, including any hidden by your current filters.` : 'No changes selected.';
@@ -147,7 +154,7 @@
         for (const [key, value] of await Labels.readFile(file)) next.set(key, value);
       }
       state.labels = next;
-      status('language-status', `${next.size.toLocaleString()} language entries loaded locally. Missing translations keep their fallback labels.`, 'ok');
+      status('language-status', `${next.size.toLocaleString()} language entries loaded locally for this tab. See the name count below to check coverage. If names remain unresolved, add the matching DLC / mod language files.`, 'ok');
       refresh();
     } catch (err) { status('language-status', `Could not load language files: ${err.message}`, 'error'); }
     finally { setBusy(false); }
@@ -186,6 +193,7 @@
   });
   el('file').addEventListener('change', e => openFile(e.target.files[0]));
   el('language').addEventListener('change', e => loadLanguage([...e.target.files]));
+  el('language-link').addEventListener('click', event => { event.preventDefault(); el('language-panel').open = true; el('language').focus(); });
   const drop = el('drop');
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));

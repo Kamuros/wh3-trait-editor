@@ -31,7 +31,7 @@
       <p id="compatibility" role="status"></p>
       <details id="language-panel" open>
         <summary>Show in-game names and trait labels</summary>
-        <p>The save often stores name IDs, not the names shown in game. Select your game’s <code>local_en.pack</code> (or your language’s <code>local_*.pack</code>) from <code>Total War WARHAMMER III/data</code>. You can also select exported <code>.loc</code> or localisation <code>.tsv</code> files.</p>
+        <p>The save often stores name IDs, not the names shown in game. In Steam, open the game’s <strong>Manage → Browse local files</strong>, then open <code>data</code>. Select <code>local_en.pack</code> (or your language’s <code>local_*.pack</code>) below. Add matching mod language files if needed. You can also select exported <code>.loc</code> or localisation <code>.tsv</code> files. Files stay on your device; load them again after refreshing this page.</p>
         <label class="field">Game language files <input type="file" id="language" accept=".pack,.loc,.tsv" multiple></label>
         <p id="language-status" role="status">Without language files, trait and character-type labels are simplified from game IDs. Missing character names are marked “Name unavailable”.</p>
       </details>
@@ -44,6 +44,9 @@
         <label class="check"><input type="checkbox" id="inactive"> Include reserve / inactive records</label>
       </div>
       <p class="note">Only your faction’s records are listed. Alternatives are traits already found on the same character type elsewhere in this save; they are not a complete game database.</p>
+      <p id="name-coverage" role="status"></p>
+      <a id="language-link" href="#language-panel">Choose language files to show names</a>
+      <p class="note">“Approximate” labels are derived from game IDs and may differ from the in-game wording. Matching language files provide the game’s labels.</p>
       <p id="table-note" role="status"></p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Character traits"><table>
         <thead><tr><th>Character</th><th>Character type</th><th>Current trait</th><th>Change to</th></tr></thead>

@@ -217,7 +217,8 @@
 
     function finishCharacter() {
       const cap = anchorCap;
-      if (!cap.occ.length) return;
+      // Keep characters without recognised innate keys visible as read-only rows.
+      // An absent trait must not silently remove a lord or hero from the roster.
       const offsets = [], indices = [], keys = new Set();
       for (let i = 0; i < cap.occ.length; i += 2) {
         offsets.push(cap.occ[i]);

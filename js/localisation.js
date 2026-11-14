@@ -89,9 +89,17 @@
       .replace(/\[\[.*?\]\]/g, '').trim();
   }
   function title(text) { return text.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
+  // Exact key/English label reported by the user; imported localisation wins.
+  const knownTraits = new Map([
+    ['wh3_main_skill_innate_nag_herald', 'Endless Herald'],
+  ]);
+  function hasTraitLabel(table, key) {
+    return Boolean(resolve(table, 'character_skills_localised_name_' + key) || knownTraits.has(key));
+  }
   function trait(table, key) {
     const found = resolve(table, 'character_skills_localised_name_' + key);
     if (found) return found;
+    if (knownTraits.has(key)) return knownTraits.get(key);
     return title((key.split('_skill_innate_')[1] || key).replace(/^(?:all|tmb|vmp|vco|cst|nag|emp|dwf|brt|hef|def|wef|lzd|skv|grn|bst|chs|nor|ogr|ksl|cth)_/, ''));
   }
   function subtype(table, key) {
@@ -103,5 +111,9 @@
     if (translated.some(Boolean)) return translated.filter(Boolean).join(' ') + (translated.some(v => !v) ? ' (partial name)' : '');
     return `Name unavailable · #${ch.detailsId ?? ch.id}`;
   }
-  global.TwLabels = { parseLoc, readFile, resolve, trait, subtype, character };
+  function needsNameData(table, ch) {
+    const parts = (ch.nameParts || []).filter(p => p.key || p.text);
+    return !parts.length || parts.some(p => !p.text && !resolve(table, p.key));
+  }
+  global.TwLabels = { parseLoc, readFile, resolve, trait, hasTraitLabel, subtype, character, needsNameData };
 })(window);

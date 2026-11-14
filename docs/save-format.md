@@ -1,6 +1,6 @@
 # Observed WH3 save format
 
-These observations come from one supplied WH3 save. They establish structural compatibility with that sample, not all game versions or in-game acceptance. The save and derived binary files are not included in this repository.
+The original observations below come from the first supplied WH3 save. A [second-sample investigation](roster-and-labels.md) confirms the same layout and documents roster and label fixes. They establish structural compatibility with that sample, not all game versions or in-game acceptance. The save and derived binary files are not included in this repository.
 
 ## Container layout
 
@@ -36,11 +36,11 @@ Decompression produces a complete second ESF container, including its own header
 
 ## Characters and traits
 
-The scanner finds 16,134 records containing innate-like keys under:
+The original scanner found 16,134 records containing innate-like keys under:
 
 `CAMPAIGN_SAVE_GAME/CAMPAIGN_ENV/CAMPAIGN_MODEL/WORLD/FAMILY_TREE/FAMILY_MEMBER/CHARACTER_DETAILS`
 
-This is a family-tree collection, not a verified list of active heroes. There are 732 distinct innate-like keys in the campaign's string table.
+The scanner now also retains characters without recognised innate keys so they can be shown read-only. This is a family-tree collection, not a verified list of active heroes. There are 732 distinct innate-like keys in the campaign's string table.
 
 Observed direct child field ordinals (zero-based node positions, not byte offsets):
 
