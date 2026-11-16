@@ -21,6 +21,7 @@
     seg.children = [];
     seg.scanStats = result.stats;
     seg.metadata = result.metadata;
+    seg.inventory = result.inventory;
     model.segments.push(seg);
 
     for (const ch of result.characters) {
@@ -67,7 +68,16 @@
         ch.internalCommander = ch.direct.get(12) === 'colonel';
       }
     }
-    model.playerCharacters = model.playerFaction ? model.characters.filter((c) => c.faction === model.playerFaction && !c.internalCommander) : [];
+    const protectedTypes = new Set(global.TwGameData?.protectedSubtypes || []);
+    const regularTypes = new Set(global.TwGameData?.regularSubtypes || []);
+    for (const m of meta) for (const subtype of m.uniqueSubtypes) protectedTypes.add(subtype);
+    for (const ch of model.characters) {
+      ch.protected = protectedTypes.has(ch.direct.get(13));
+      ch.unclassified = Boolean(global.TwGameData && !ch.protected && !regularTypes.has(ch.direct.get(13)));
+    }
+    model.factionCharacters = model.playerFaction ? model.characters.filter((c) => c.faction === model.playerFaction && !c.internalCommander) : [];
+    model.protectedCharacters = model.factionCharacters.filter(c => c.protected);
+    model.playerCharacters = model.factionCharacters.filter(c => !c.protected);
     model.gameVersion = meta.find(m => m.gameVersion)?.gameVersion || '';
     model.editBlockers = [];
     if (meta.some(m => m.gameVersion && m.gameVersion !== model.gameVersion)) model.editBlockers.push('Read-only: container version labels disagree.');
@@ -77,6 +87,7 @@
     if (model.problems.length || model.segments.some(s => s.scanStats.partialRecords || s.scanStats.malformedRecords || s.scanStats.incompleteCompressed)) {
       model.editBlockers.push('Read-only: some save records could not be fully read. Use a supported save and report Technical details.');
     }
+    if (global.TwInventory) model.inventory = global.TwInventory.read(model);
     return model;
   }
 
@@ -149,7 +160,7 @@
     if (subtypeOrdinal === null) return pools;
     for (const ch of characters) {
       const subtype = ch.direct.get(subtypeOrdinal);
-      if (!subtype || !ch.innateKey) continue;
+      if (!subtype || !ch.innateKey || ch.protected || ch.unclassified) continue;
       let pool = pools.get(subtype);
       if (!pool) pools.set(subtype, pool = new Map());
       pool.set(ch.innateKey, (pool.get(ch.innateKey) || 0) + 1);
@@ -160,7 +171,7 @@
   /** Traits this character may take: seen on its own subtype and present in its string table. */
   function optionsFor(ch, pools, subtypeOrdinal) {
     // The only editable build has a verified subtype field at ordinal 13.
-    if (!ch.innateKey || subtypeOrdinal !== 13) return [];
+    if (!ch.innateKey || ch.protected || ch.unclassified || subtypeOrdinal !== 13) return [];
     const pool = pools.get(ch.direct.get(subtypeOrdinal));
     if (!pool) return [];
     return [...pool.entries()]
@@ -175,13 +186,14 @@
     return true;
   }
 
-  async function buildSegment(seg, editsBySegment, dirty, progress) {
+  async function buildSegment(seg, editsBySegment, dirty, progress, inventoryPlan) {
     const replacements = [];
     for (const child of seg.children) {
       if (!child.segment || !dirty.has(child.segment)) continue;
-      const raw = await buildSegment(child.segment, editsBySegment, dirty, progress);
+      const raw = await buildSegment(child.segment, editsBySegment, dirty, progress, inventoryPlan);
       if (raw.length !== child.entry.uncompressedSize) {
-        throw new Error('edits inside nested compressed blocks are not supported');
+        if (!inventoryPlan || !child.entry.sizeField) throw new Error('This compressed size change is not supported.');
+        replacements.push({ entry: child.entry.sizeField, bytes: global.TwInventory.uint(raw.length) });
       }
       const packed = await Lzma.encode(raw, child.entry.props, (f) => progress('Compressing edited data…', f));
       // verify() re-reads the final file and compares every decompressed byte
@@ -191,6 +203,7 @@
     }
 
     const own = editsBySegment.get(seg) || [];
+    if (inventoryPlan?.segment === seg) replacements.push(...inventoryPlan.replacements);
     if (!own.length && !replacements.length) return seg.buf;
 
     let buf = seg.buf;
@@ -208,29 +221,37 @@
         });
       }
     }
-    return replacements.length ? Esf.applyReplacements(buf, replacements) : buf;
+    let result = replacements.length ? Esf.applyReplacements(buf, replacements) : buf;
+    if (inventoryPlan?.segment === seg) result = global.TwInventory.appendStrings(result, inventoryPlan);
+    if (result.length > MAX_EXPANDED_BYTES) throw new Error('Expanded save exceeds the 256 MiB limit.');
+    return result;
   }
 
   /** Construct edited bytes. Callers must await verify() before exporting them. */
-  async function build(model, edits, progress) {
-    if (edits.size && model.editBlockers.length) throw new Error(model.editBlockers.join(' '));
+  async function build(model, edits, progress, additions = new Map()) {
+    if ((edits.size || additions.size) && model.editBlockers.length) throw new Error(model.editBlockers.join(' '));
+    const inventoryPlan = additions.size ? global.TwInventory.plan(model, additions) : null;
     const editsBySegment = new Map(), dirty = new Set();
+    if (inventoryPlan) for (let s = inventoryPlan.segment; s; s = s.parentLink ? s.parentLink.parent : null) dirty.add(s);
     const allowedPools = buildPools(model.characters, 13);
     for (const [ch, key] of edits) {
       if (!model.characters.includes(ch) || !ch.innateKey) throw new Error('Unknown or ambiguous character.');
+      if (ch.protected) throw new Error('Legendary and unique characters cannot be edited.');
+      if (ch.unclassified) throw new Error('This character type is unverified and cannot be edited.');
       if (!optionsFor(ch, allowedPools, 13).some(option => option.key === key)) throw new Error('Trait is not observed for this character subtype.');
       if (!editsBySegment.has(ch.segment)) editsBySegment.set(ch.segment, []);
       editsBySegment.get(ch.segment).push({ ch, key });
       for (let s = ch.segment; s; s = s.parentLink ? s.parentLink.parent : null) dirty.add(s);
     }
-    return buildSegment(model.root, editsBySegment, dirty, progress);
+    return buildSegment(model.root, editsBySegment, dirty, progress, inventoryPlan);
   }
 
   /** Re-reads the produced file from scratch and compares every character. Returns a list of problems. */
-  async function verify(outputBytes, model, edits, progress) {
+  async function verify(outputBytes, model, edits, progress, additions = new Map()) {
+    const inventoryPlan = additions.size ? global.TwInventory.plan(model, additions) : null;
     const check = await load(outputBytes, (label, f) => progress(`Verifying: ${label}`, f));
     const problems = check.problems.slice();
-    if (!edits.size && !bytesEqual(outputBytes, model.root.buf)) problems.push('No-edit export is not byte-identical.');
+    if (!edits.size && !additions.size && !bytesEqual(outputBytes, model.root.buf)) problems.push('No-edit export is not byte-identical.');
     if (check.segments.length !== model.segments.length) return [...problems, 'Container count changed.'];
     // Compare every byte. Compressed streams and their enclosing lengths may change;
     // reconstruct only those regions from the output, then compare everything else.
@@ -244,11 +265,18 @@
         if (index === undefined) { problems.push('Edited key missing from original string table.'); continue; }
         for (const offset of ch.offsets) dv.setUint32(offset, index, true);
       }
-      const replacements = before.children.map((child, j) => {
+      const replacements = before.children.flatMap((child, j) => {
         const entry = after.children[j].entry;
-        return { entry: child.entry, bytes: after.buf.subarray(entry.dataStart, entry.dataStart + entry.dataLen) };
+        const patches = [{ entry: child.entry, bytes: after.buf.subarray(entry.dataStart, entry.dataStart + entry.dataLen) }];
+        if (entry.uncompressedSize !== child.entry.uncompressedSize) {
+          if (!inventoryPlan || !child.entry.sizeField) problems.push('Unexpected compressed size change.');
+          else patches.push({ entry: child.entry.sizeField, bytes: global.TwInventory.uint(entry.uncompressedSize) });
+        }
+        return patches;
       });
+      if (inventoryPlan?.segment === before) replacements.push(...inventoryPlan.replacements);
       if (replacements.length && !bytesEqual(before.buf, after.buf)) expectedBytes = Esf.applyReplacements(expectedBytes, replacements);
+      if (inventoryPlan?.segment === before) expectedBytes = global.TwInventory.appendStrings(expectedBytes, inventoryPlan);
       if (!bytesEqual(expectedBytes, after.buf)) problems.push(`Unexpected byte changes in ${before.label}.`);
       if (after.scanStats.malformedRecords || after.scanStats.partialRecords) problems.push('Output contains unread records.');
       await progress('Checking unchanged save data…', (i + 1) / model.segments.length);
@@ -264,6 +292,7 @@
         problems.push(`character #${i} reads back as "${got.innateKeys.join('|')}", expected "${expected}"`);
       }
     });
+    if (inventoryPlan) problems.push(...global.TwInventory.verify(model, check, additions, inventoryPlan));
     return problems;
   }
 

@@ -83,9 +83,10 @@
     return table;
   }
   function resolve(table, key, seen = new Set()) {
-    if (!key || !table.has(key) || seen.has(key) || seen.size > 8) return '';
+    const value = table.get(key) || global.TwGameData?.labels[key];
+    if (!key || typeof value !== 'string' || !value || seen.has(key) || seen.size > 8) return '';
     seen.add(key);
-    return table.get(key).replace(/\{\{tr:([^}]+)\}\}/g, (_, target) => resolve(table, target, new Set(seen)))
+    return value.replace(/\{\{tr:([^}]+)\}\}/g, (_, target) => resolve(table, target, new Set(seen)))
       .replace(/\[\[.*?\]\]/g, '').trim();
   }
   function title(text) { return text.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
@@ -115,5 +116,6 @@
     const parts = (ch.nameParts || []).filter(p => p.key || p.text);
     return !parts.length || parts.some(p => !p.text && !resolve(table, p.key));
   }
-  global.TwLabels = { parseLoc, readFile, resolve, trait, hasTraitLabel, subtype, character, needsNameData };
+  function item(table, key) { return resolve(table, 'ancillaries_onscreen_name_' + key) || title(key); }
+  global.TwLabels = { parseLoc, readFile, resolve, trait, hasTraitLabel, subtype, character, needsNameData, item };
 })(window);

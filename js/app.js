@@ -3,7 +3,9 @@
   'use strict';
   const Save = window.TwSave, Labels = window.TwLabels;
   const el = id => document.getElementById(id);
-  const state = { model: null, fileName: '', fields: null, subtypeOrdinal: null, pools: new Map(), labels: new Map(), edits: new Map(), busy: false, exporting: false, downloadUrl: null, progressStage: '' };
+  const state = { model: null, fileName: '', fields: null, subtypeOrdinal: null, pools: new Map(), labels: new Map(), edits: new Map(), additions: new Map(), busy: false, exporting: false, downloadUrl: null, progressStage: '' };
+  const hasChanges = () => state.edits.size > 0 || state.additions.size > 0;
+  const additionCount = () => [...state.additions.values()].reduce((sum, n) => sum + n, 0);
   const type = ch => ch.direct.get(state.fields.typeOrdinal) || '';
   const subtype = ch => ch.direct.get(state.subtypeOrdinal) || '';
   const options = ch => Save.optionsFor(ch, state.pools, state.subtypeOrdinal);
@@ -34,18 +36,20 @@
   }
   function setBusy(value) {
     state.busy = value;
-    for (const id of ['file', 'language', 'subtype-field', 'role', 'search', 'inactive', 'reset']) el(id).disabled = value;
+    for (const id of ['file', 'language', 'subtype-field', 'role', 'search', 'inactive', 'reset', 'inventory-search', 'item-type', 'item-choice', 'item-quantity']) el(id).disabled = value;
+    for (const button of el('item-pending').querySelectorAll('button')) button.disabled = value;
     for (const select of el('rows').querySelectorAll('select')) select.disabled = value;
-    el('build').disabled = value || !state.edits.size || Boolean(state.model?.editBlockers.length);
+    el('build').disabled = value || !hasChanges() || Boolean(state.model?.editBlockers.length);
+    el('add-item').disabled = value || Boolean(state.model?.editBlockers.length) || Boolean(state.model?.inventory.blockers.length) || !el('item-choice').value;
     if (!value) el('progress').hidden = true;
   }
   async function openFile(file) {
     if (state.busy || !file) return;
-    if (state.edits.size && !window.confirm('Opening another save clears your selected changes. Continue?')) return;
+    if (hasChanges() && !window.confirm('Opening another save clears your selected changes. Continue?')) return;
     clearDownload();
-    setBusy(true); state.model = null; state.edits.clear();
+    setBusy(true); state.model = null; state.edits.clear(); state.additions.clear();
     status('status', ''); status('export-status', '');
-    for (const id of ['summary-section', 'edit-section', 'export-section', 'technical-section']) el(id).hidden = true;
+    for (const id of ['summary-section', 'edit-section', 'export-section', 'technical-section', 'inventory-section']) el(id).hidden = true;
     try {
       if (file.size > Save.MAX_INPUT_BYTES) throw new Error('Save exceeds the 64 MiB input limit. Use a smaller save.');
       const bytes = new Uint8Array(await file.arrayBuffer());
@@ -64,11 +68,13 @@
       }
       el('subtype-field').value = state.subtypeOrdinal === null ? '' : String(state.subtypeOrdinal);
       el('inactive').checked = false; el('search').value = ''; el('role').value = 'all';
+      el('inventory-search').value = ''; el('item-type').value = 'all'; el('item-quantity').value = '1'; status('item-status', '');
       refresh();
       el('summary-section').hidden = false; el('technical-section').hidden = false;
       const available = Boolean(state.model.playerFaction);
       status('compatibility', state.model.editBlockers.length ? state.model.editBlockers.join(' ') : `${state.model.gameVersion}. Structural tests cover supplied samples only; DLC/mod eligibility and in-game results are not guaranteed.`, state.model.editBlockers.length ? 'error' : 'note');
       el('edit-section').hidden = !available; el('export-section').hidden = !available;
+      el('inventory-section').hidden = !available;
       status('status', available ? `Loaded ${file.name}.` : 'The player faction could not be identified. Editing is disabled; see Technical details.', available ? 'ok' : 'error');
     } catch (err) { console.error(err); status('status', `Could not read this file: ${err.message} Select a supported .save file; keep the original unchanged.`, 'error'); }
     finally { setBusy(false); }
@@ -79,7 +85,7 @@
     el('faction-name').textContent = Labels.resolve(state.labels, 'factions_screen_name_' + model.playerFaction) || model.playerFactionLabel || model.playerFaction || 'Player faction not identified';
     const active = model.playerCharacters.filter(c => c.active).length;
     const withoutTrait = model.playerCharacters.filter(c => c.active && !c.innateKeys.length).length;
-    el('summary').textContent = `${active} active character(s). ${withoutTrait} without a recognised innate trait (read-only). ${model.playerCharacters.length - active} additional faction records are hidden unless you include reserve / inactive records.`;
+    el('summary').textContent = `${active} regular active character(s). ${model.protectedCharacters.filter(c => c.active).length} legendary / unique characters excluded. ${withoutTrait} without a recognised innate trait (read-only). ${model.playerCharacters.length - active} additional regular records are hidden unless you include reserve / inactive records.`;
     el('diagnostics').textContent = [
       `Player faction: ${model.playerFaction || 'unknown'}`,
       `Local faction comes from CAMPAIGN_SETUP_LOCAL, with SAVE_GAME_HEADER as fallback.`,
@@ -87,7 +93,7 @@
       ...model.segments.map(s => `${s.label}: 0x${s.signature.toString(16)}, ${s.scanStats.records} records; ${s.scanStats.malformedRecords} malformed; ${s.scanStats.partialRecords} partially skipped`),
       ...model.problems,
     ].join('\n');
-    renderTable(); renderPending();
+    renderTable(); renderInventory(); renderPending();
   }
   function visibleCharacters(includeInactive = el('inactive').checked) {
     const role = el('role').value, query = el('search').value.trim().toLowerCase();
@@ -111,6 +117,7 @@
     cell(row, ch.innateKey ? trait(ch.innateKey) : ch.innateKeys.length ? 'Multiple innate traits' : 'No recognised innate trait', ch.innateKey && !Labels.hasTraitLabel(state.labels, ch.innateKey) ? 'Approximate label from game ID' : '').title = ch.innateKeys.join(', ');
     const td = cell(row, ''), opts = options(ch);
     if (state.model.editBlockers.length) td.textContent = 'Read-only — see version notice';
+    else if (ch.unclassified) td.textContent = 'Read-only — character type not verified';
     else if (!ch.innateKey) td.textContent = 'Read-only — no single innate trait to replace';
     else if (opts.length < 2) td.textContent = 'No alternative found in this save';
     else {
@@ -133,7 +140,7 @@
   function renderTable() {
     const visible = visibleCharacters();
     const missing = visible.filter(ch => Labels.needsNameData(state.labels, ch)).length;
-    el('name-coverage').textContent = missing ? `${missing} of ${visible.length} listed character names need matching language data. Load your game language pack and any relevant mod translations above; names cannot be reconstructed from numeric IDs.` : `${visible.length} listed character name(s) resolved.`;
+    el('name-coverage').textContent = missing ? `${missing} of ${visible.length} names are not in the built-in English data. Add matching mod translations if available.` : `${visible.length} listed character name(s) resolved automatically or from your optional translations.`;
     el('language-link').hidden = !missing;
     el('rows').replaceChildren(...visible.slice(0, 1000).map(buildRow));
     el('table-note').textContent = visible.length ? `${visible.length} character(s)${visible.length > 1000 ? ' — showing the first 1,000; narrow your search' : ''}.` : 'No characters match. Try another filter or include reserve / inactive records.';
@@ -141,8 +148,55 @@
     if (hidden) el('table-note').textContent += ` ${hidden} matching reserve / inactive record(s) are hidden. Select “Include reserve / inactive records” to see them.`;
   }
   function renderPending() {
-    el('pending').textContent = state.edits.size ? `${state.edits.size} change(s) selected, including any hidden by your current filters.` : 'No changes selected.';
-    el('build').disabled = state.busy || !state.edits.size || Boolean(state.model?.editBlockers.length);
+    el('pending').textContent = hasChanges() ? `${state.edits.size} trait change(s) and ${additionCount()} item addition(s) selected, including any hidden by your current filters.` : 'No changes selected.';
+    el('build').disabled = state.busy || !hasChanges() || Boolean(state.model?.editBlockers.length);
+  }
+  function renderCatalog() {
+    const selected = el('item-choice').value, category = el('item-type').value;
+    const keys = state.model.inventory.allowed.filter(key => category === 'all' || window.TwGameData.items[key].category === category)
+      .sort((a, b) => Labels.item(state.labels, a).localeCompare(Labels.item(state.labels, b)));
+    el('item-choice').replaceChildren(...keys.map(key => { const option = document.createElement('option'); option.value = key; option.textContent = Labels.item(state.labels, key); return option; }));
+    if (keys.includes(selected)) el('item-choice').value = selected;
+    el('add-item').disabled = state.busy || Boolean(state.model.editBlockers.length) || Boolean(state.model.inventory.blockers.length) || !keys.length;
+  }
+  function renderInventory() {
+    const inv = state.model.inventory, groups = new Map(), query = el('inventory-search').value.trim().toLowerCase();
+    for (const item of inv.owned) {
+      if (!groups.has(item.key)) groups.set(item.key, { unequipped: 0, equipped: 0, owners: [] });
+      const group = groups.get(item.key);
+      if (item.owner) { group.equipped++; group.owners.push(Labels.character(state.labels, item.owner)); } else group.unequipped++;
+    }
+    for (const key of state.additions.keys()) if (!groups.has(key)) groups.set(key, { unequipped: 0, equipped: 0, owners: [] });
+    const rows = [...groups].sort(([a], [b]) => Labels.item(state.labels, a).localeCompare(Labels.item(state.labels, b))).filter(([key]) => [Labels.item(state.labels, key), key, window.TwGameData.items[key]?.category].join(' ').toLowerCase().includes(query)).map(([key, group]) => {
+      const row = document.createElement('tr'); row.classList.toggle('changed', state.additions.has(key));
+      cell(row, Labels.item(state.labels, key)).title = key;
+      cell(row, (window.TwGameData.items[key]?.category || 'Unknown').replace(/_/g, ' '));
+      cell(row, group.unequipped); cell(row, group.equipped, group.owners.join(', ')); cell(row, state.additions.get(key) || 0); return row;
+    });
+    el('inventory-rows').replaceChildren(...rows);
+    const unequipped = inv.owned.filter(i => !i.owner).length;
+    el('inventory-summary').textContent = `${unequipped} unequipped item(s), ${inv.owned.length - unequipped} equipped. ${inv.allowed.length} eligible drop types available to add.`;
+    status('inventory-compatibility', [...state.model.editBlockers, ...inv.blockers].join(' '), inv.blockers.length ? 'error' : 'note');
+    el('item-pending').replaceChildren(...[...state.additions].map(([key, count]) => {
+      const li = document.createElement('li'); li.textContent = `${Labels.item(state.labels, key)} × ${count}`;
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary'; remove.textContent = 'Remove'; remove.disabled = state.busy;
+      remove.setAttribute('aria-label', `Remove pending ${Labels.item(state.labels, key)}`);
+      remove.addEventListener('click', () => { if (state.busy) return; state.additions.delete(key); clearDownload(); status('export-status', ''); status('item-status', 'Pending item addition removed.'); renderInventory(); renderPending(); });
+      li.appendChild(remove); return li;
+    }));
+    renderCatalog();
+  }
+  function addItem() {
+    if (state.busy) return;
+    const key = el('item-choice').value, count = Number(el('item-quantity').value);
+    if (!key || !Number.isInteger(count) || count < 1 || count > 100 || additionCount() + count > 100) {
+      el('item-quantity').setAttribute('aria-invalid', 'true'); status('item-status', 'Enter a whole number from 1 to 100. Pending additions must total 100 or fewer.', 'error'); el('item-quantity').focus(); return;
+    }
+    const next = new Map(state.additions); next.set(key, (next.get(key) || 0) + count);
+    try { window.TwInventory.plan(state.model, next); }
+    catch (err) { status('item-status', err.message, 'error'); return; }
+    el('item-quantity').removeAttribute('aria-invalid'); state.additions = next; clearDownload(); status('export-status', '');
+    status('item-status', `${count} × ${Labels.item(state.labels, key)} queued. Download the edited save to apply changes.`, 'ok'); renderInventory(); renderPending();
   }
   async function loadLanguage(files) {
     if (state.busy || !files.length) return;
@@ -160,7 +214,7 @@
     finally { setBusy(false); }
   }
   async function buildAndDownload() {
-    if (state.busy || !state.edits.size) return;
+    if (state.busy || !hasChanges()) return;
     state.exporting = true; state.progressStage = ''; clearDownload();
     setBusy(true); el('build').textContent = 'Preparing your save…';
     try {
@@ -171,9 +225,9 @@
         if (!state.model.playerCharacters.includes(ch) || !options(ch).some(o => o.key === key)) throw new Error('A selected change is not valid for your faction.');
       }
       el('build').textContent = 'Building and verifying…';
-      const out = await Save.build(state.model, state.edits, progress);
+      const out = await Save.build(state.model, state.edits, progress, state.additions);
       await progress('Re-reading the edited file…', 0);
-      const problems = await Save.verify(out, state.model, state.edits, progress);
+      const problems = await Save.verify(out, state.model, state.edits, progress, state.additions);
       if (problems.length) throw new Error(problems.slice(0, 3).join('; '));
       const name = state.fileName.replace(/\.save$/i, '') + '_edited.save';
       await progress('Preparing download…', 1);
@@ -189,7 +243,7 @@
     }
   }
   window.addEventListener('beforeunload', event => {
-    if (state.edits.size || state.busy) { event.preventDefault(); event.returnValue = ''; }
+    if (hasChanges() || state.busy) { event.preventDefault(); event.returnValue = ''; }
   });
   el('file').addEventListener('change', e => openFile(e.target.files[0]));
   el('language').addEventListener('change', e => loadLanguage([...e.target.files]));
@@ -200,7 +254,10 @@
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); openFile(e.dataTransfer.files[0]); });
   for (const id of ['role', 'inactive']) el(id).addEventListener('change', renderTable);
   el('search').addEventListener('input', renderTable);
+  el('inventory-search').addEventListener('input', renderInventory);
+  el('item-type').addEventListener('change', renderCatalog);
+  el('add-item').addEventListener('click', addItem);
   el('subtype-field').addEventListener('change', e => { state.subtypeOrdinal = e.target.value === '' ? null : Number(e.target.value); state.edits.clear(); clearDownload(); refresh(); });
   el('build').addEventListener('click', buildAndDownload);
-  el('reset').addEventListener('click', () => { state.edits.clear(); clearDownload(); status('export-status', ''); renderTable(); renderPending(); });
+  el('reset').addEventListener('click', () => { state.edits.clear(); state.additions.clear(); clearDownload(); status('export-status', ''); status('item-status', ''); renderTable(); renderInventory(); renderPending(); });
 })();

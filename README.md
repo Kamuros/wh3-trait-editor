@@ -1,6 +1,6 @@
 # WH3 Trait Editor
 
-A browser-based innate trait editor focused on your player faction in Total War: WARHAMMER III. Files are processed locally; no save or language file is uploaded.
+A browser-based innate trait and inventory editor focused on your player faction in Total War: WARHAMMER III. Files are processed locally; no save or language file is uploaded.
 
 **Parsing, faction selection, browser interaction and an edit/rebuild round trip have been checked with two real WH3 saves. In-game loading remains unverified. Keep backups and use copies.**
 
@@ -10,9 +10,9 @@ Open `index.html` locally, or visit the repository’s GitHub Pages site:
 
 https://kamuros.github.io/wh3-trait-editor/
 
-1. Choose a `.save` file. The editor reads the local player faction from the save and shows its active heroes and lords. Characters without a recognised innate trait remain visible and read-only.
-2. Optionally load game language files to resolve character names, character types and traits. Without them, most labels are approximate and unavailable names are marked explicitly. The name-coverage count shows whether imported language data matches this save.
-3. Choose a new trait, then **Verify and download edited save**.
+1. Choose a `.save` file. The editor reads the local player faction from the save and shows its regular active heroes and lords. Legendary and unique characters are excluded from trait editing. Characters without a recognised innate trait remain visible and read-only.
+2. English names, trait labels and item names load automatically. Language files are optional for another language or mod names.
+3. Choose new traits and/or queue inventory additions from the eligible faction drop list. Then **Verify and download edited save**.
 4. Load the edited copy in game and check the trait and its effects. Save and reload before relying on it.
 
 Windows saves are normally under `%APPDATA%\The Creative Assembly\Warhammer3\save_games`.
@@ -23,11 +23,9 @@ Alternatives are innate traits observed on the same character subtype elsewhere 
 
 ## Actual in-game names
 
-Saves often store `names_name_...` references instead of the displayed name. The editor cannot recover those names from an ID alone.
+Saves store `names_name_...` references rather than displayed names. The editor now includes English name mappings and short labels from a pinned 9.0.5 game-data extract. Standard names resolve automatically; all 50 active names in the larger supplied sample resolve without selecting a language file. See [data sources and eligibility rules](docs/game-data.md).
 
-Under **Show in-game names and trait labels**, select `local_en.pack` or the equivalent `local_*.pack` for your language from:
-
-`Steam/steamapps/common/Total War WARHAMMER III/data`
+For another language or mod names, expand **Optional: another language or mod names** and select your `local_*.pack` from `Steam/steamapps/common/Total War WARHAMMER III/data`, or exported localisation files. Imported entries override the built-in English labels. Custom names explicitly stored in the save take priority.
 
 Supported inputs:
 
@@ -40,6 +38,14 @@ You can select multiple files. Later imported entries override earlier ones, all
 Load the base game language pack first, then relevant mod language files so mod entries take priority. The editor reports how many listed names still need matching data. A successful file import does not mean it contains every name.
 
 Language data stays in memory for the current page session. Explicit custom-name text in the save is used directly. Missing translations retain clearly identified fallbacks. Internal keys are available on hover and in Technical details.
+
+## Inventory
+
+The inventory view lists unequipped copies and equipment held by your faction's characters, including legendary characters. Choose an eligible item and quantity, then **Add to pending changes**. Remove an individual queued item or use **Clear changes** to undo selections before exporting.
+
+The add list uses vanilla 9.0.5 random-drop flags and faction/culture restrictions, including universal drops. It excludes unique/legendary, quest-only, mount, restricted-ownership and unsupported items. Not every follower is a random drop, so this is intentionally a subset. Mods may change eligibility. New copies go into the unequipped inventory; existing equipment is untouched. Add at most 100 items per export.
+
+Inventory additions update instance IDs, counts, lengths and, when needed, the string table. Every export is re-read and byte-verified before download. In-game loading of newly added items remains unverified. See [format evidence, tests and limits](docs/inventory-format.md).
 
 ## Compatibility and export feedback
 
@@ -67,9 +73,10 @@ node tests/player-faction.cjs
 node tests/localisation.cjs
 node tests/roundtrip.cjs
 node tests/compressed-roundtrip.cjs
+node tests/inventory.cjs
 ```
 
-Tests use synthetic fixtures, including compressed/uncompressed language packs, Unicode, name translation, current faction ownership, transferred characters, reserves and malformed data. The supplied real saves were additionally checked locally for player-only display and verified export. See the [follow-up investigation](docs/roster-and-labels.md) for the second sample, the remaining name-data requirement, and the Lahmian vampire ownership checks. No user save or game language data is included in the repository.
+Tests use synthetic fixtures, including compressed/uncompressed language packs, Unicode, name translation, current faction ownership, transferred characters, reserves and malformed data. The supplied real saves were additionally checked locally. The larger sample passes a combined trait/inventory export with a new string key and full byte verification. See the [inventory investigation and before/after comparison](docs/inventory-format.md). No user save or imported language file is included in the repository; bundled English labels come from the documented public source.
 
 See [observed save structure](docs/save-format.md) for format details and remaining limits. The original Python prototype remains in Git history.
 

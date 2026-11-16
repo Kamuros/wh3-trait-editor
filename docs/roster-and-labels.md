@@ -1,5 +1,7 @@
 # Roster and label follow-up
 
+Historical report for commit 40c2934. The [next release](inventory-format.md) adds automatic English names, excludes legendary characters and supports inventory additions.
+
 ## Inputs and missing evidence
 
 - Game: Total War: WARHAMMER III. The second supplied save reports `v9.0.5 Build 51143.4399233 (modded)`. It is 13,703,155 bytes; its expanded campaign is 97,497,824 bytes.

@@ -72,7 +72,7 @@
     const stringLengthBytes = signature === SIGNATURE_ABCB ? 4 : 2;
     const readStringLength = (pos) => stringLengthBytes === 4 ? dv.getUint32(pos, true) : dv.getUint16(pos, true);
     const names = [], utf16 = new Map(), ascii = new Map(), asciiIndex = new Map();
-    let p = footerOffset;
+    let p = footerOffset, asciiCountPos = 0, asciiCount = 0;
     try {
       const nameCount = dv.getUint16(p, true); p += 2;
       for (let i = 0; i < nameCount; i++) {
@@ -85,7 +85,7 @@
         const text = utf16le.decode(buf.subarray(p, p + len)); p += len;
         utf16.set(dv.getUint32(p, true), text); p += 4;
       }
-      const asciiCount = dv.getUint32(p, true); p += 4;
+      asciiCountPos = p; asciiCount = dv.getUint32(p, true); p += 4;
       for (let i = 0; i < asciiCount; i++) {
         const len = readStringLength(p); p += stringLengthBytes;
         const text = latin1.decode(buf.subarray(p, p + len)); p += len;
@@ -97,7 +97,7 @@
       if (err instanceof RangeError) throw new Error('string tables are truncated or not in the expected layout');
       throw err;
     }
-    return { buf, dv, signature, footerOffset, names, utf16, ascii, asciiIndex, trailingBytes: buf.length - p };
+    return { buf, dv, signature, footerOffset, names, utf16, ascii, asciiIndex, asciiCountPos, asciiCount, asciiEnd: p, trailingBytes: buf.length - p };
   }
 
   function readVarAt(buf, pos) {
@@ -176,10 +176,13 @@
       unknownTypes: new Map(), strayInnate: new Map(), innateStrings: innate.size,
     };
     const characters = [], compressed = [];
+    const inventory = { pools: [], items: [], counters: [], dates: [] };
     const metadata = { headerFaction: '', factionLabel: '', localFaction: '', gameVersion: '', players: [], roster: [] };
     const metadataNames = new Set(['SAVE_GAME_HEADER', 'CAMPAIGN_SETUP_LOCAL', 'CAMPAIGN_PLAYER_SETUP',
-      'CHARACTER', 'CHARACTER_NAME_ELEMENT', 'CAMPAIGN_LOCALISATION']);
+      'CHARACTER', 'CHARACTER_NAME_ELEMENT', 'CAMPAIGN_LOCALISATION', 'ANCILLARY', 'UNIQUE_AGENT_DETAILS', 'DATE']);
+    metadata.uniqueSubtypes = new Set();
     const sMeta = new Array(MAX_DEPTH).fill(null);
+    const sStart = new Float64Array(MAX_DEPTH), sPool = new Array(MAX_DEPTH).fill(null);
     const fieldMap = new Map();
     const headerField = { pos: FOOTER_OFFSET_POS, len: 4, value: seg.footerOffset, kind: 'abs32', parent: null };
 
@@ -215,6 +218,17 @@
       return field;
     }
 
+    function rangeEntry(dataStart, dataLen) {
+      const chain = [];
+      for (let k = depth; k >= 0; k--) {
+        chain.push(getField(sSizePos[k], sSizeLen[k], sSizeVal[k], k === 0 ? rootKind : 'var'));
+        if (sBlkPos[k] >= 0) chain.push(getField(sBlkPos[k], sBlkLen[k], sBlkVal[k], 'var'));
+      }
+      chain.push(headerField);
+      for (let i = 0; i < chain.length - 1; i++) chain[i].parent = chain[i + 1];
+      return { dataStart, dataLen, lenField: chain[0] };
+    }
+
     function finishCharacter() {
       const cap = anchorCap;
       // Keep characters without recognised innate keys visible as read-only rows.
@@ -234,7 +248,7 @@
           break;
         }
       }
-      characters.push({ segment: seg, offsets, indices, innateKeys: [...keys], direct, texts: cap.texts, nameParts: cap.nameParts, detailsId: cap.detailsId, characterId: cap.characterId, path: pathString(depth), context });
+      characters.push({ segment: seg, offsets, indices, innateKeys: [...keys], direct, texts: cap.texts, nameParts: cap.nameParts, items: cap.items, detailsId: cap.detailsId, characterId: cap.characterId, path: pathString(depth), context });
     }
 
     function finishCompressed(cap) {
@@ -251,22 +265,23 @@
       for (let i = 0; i < chain.length - 1; i++) chain[i].parent = chain[i + 1];
       compressed.push({
         dataStart: cap.arr.dataStart, dataLen: cap.arr.len, lenField: chain[0],
-        props: cap.info.props, uncompressedSize: cap.info.size, path: pathString(depth),
+        props: cap.info.props, uncompressedSize: cap.info.size, sizeField: cap.info.sizeField, path: pathString(depth),
       });
     }
 
-    function push(nameIdx, sizePos, sizeLen, sizeVal, blkPos, blkLen, blkVal) {
+    function push(nameIdx, sizePos, sizeLen, sizeVal, blkPos, blkLen, blkVal, start = HEADER_SIZE) {
       depth++;
       sName[depth] = nameIdx; sFirstAscii[depth] = -1;
       sSizePos[depth] = sizePos; sSizeLen[depth] = sizeLen; sSizeVal[depth] = sizeVal;
       sBlkPos[depth] = blkPos; sBlkLen[depth] = blkLen; sBlkVal[depth] = blkVal;
       const kind = kindOfName[nameIdx];
       sKind[depth] = kind;
+      sStart[depth] = start; sPool[depth] = null;
       stats.records++;
       sMeta[depth] = metadataNames.has(names[nameIdx]) ? new Map() : null;
       if (kind === KIND_ANCHOR) {
         if (anchorCap === null) {
-          anchorCap = { direct: [], occ: [], texts: [], nameParts: [], detailsId: null, characterId: null };
+          anchorCap = { direct: [], occ: [], texts: [], nameParts: [], items: [], detailsId: null, characterId: null };
           anchorDepth = depth;
         }
       } else if (kind === KIND_COMPRESSED) {
@@ -274,12 +289,31 @@
       } else if (kind === KIND_COMPRESSED_INFO) {
         sCap[depth] = { size: null, props: null };
       }
+      if (names[nameIdx] === 'ANCILLARY_POOL') {
+        let faction = '';
+        for (let k = depth - 1; k >= 0; k--) if (sKind[k] === KIND_CONTEXT) { faction = ascii.get(sFirstAscii[k]) || ''; break; }
+        sPool[depth] = { segment: seg, faction, items: [], entry: rangeEntry(sizePos + sizeLen, sizeVal), arrays: [] };
+      }
+      if (names[nameIdx] === 'UNIQUE_AGENT_DETAILS::UNIQUE_AGENT_COMPONENT::INDIVIDUALLY_UNIQUE') {
+        for (let k = depth - 1; k >= 0; k--) if (names[sName[k]] === 'UNIQUE_AGENT_DETAILS') { sMeta[k].set('unique', true); break; }
+      }
     }
 
     function pop() {
       const recordName = names[sName[depth]], fields = sMeta[depth];
+      if (sPool[depth]) inventory.pools.push(sPool[depth]);
+      if (recordName === 'DATE' && depth > 0 && names[sName[depth - 1]] === 'CAMPAIGN_CALENDAR') {
+        inventory.dates.push({ bytes: buf.slice(sStart[depth], sSizePos[depth] + sSizeLen[depth] + sSizeVal[depth]), turn: fields.get(0) });
+      }
       if (fields) {
-        if (recordName === 'SAVE_GAME_HEADER') {
+        if (recordName === 'ANCILLARY') {
+          const item = { id: fields.get(0), key: fields.get(1), attachedTo: fields.get(3), turn: fields.get(4), fieldCount: fields.get('nodeCount'),
+            segment: seg, prefix: buf.slice(sStart[depth], sSizePos[depth]), pool: null };
+          for (let k = depth - 1; k >= 0; k--) if (sPool[k]) { item.pool = sPool[k]; item.pool.items.push(item); break; }
+          if (!item.pool && anchorCap) anchorCap.items.push(item);
+          inventory.items.push(item);
+        } else if (recordName === 'UNIQUE_AGENT_DETAILS' && fields.get('unique')) metadata.uniqueSubtypes.add(fields.get(0));
+        else if (recordName === 'SAVE_GAME_HEADER') {
           metadata.headerFaction = fields.get(0) || '';
           metadata.factionLabel = fields.get(7) || '';
           metadata.gameVersion = fields.get(14) || '';
@@ -348,6 +382,7 @@
     function walkBody(start, end) {
       let pos = start, ordinal = 0;
       while (pos < end) {
+        const recordStart = pos;
         const type = buf[pos++];
         if (type & 0x80) {
           let nameIdx;
@@ -364,6 +399,8 @@
             const count = readVar(pos);
             pos = vp;
             const afterCount = pos;
+            const pool = sPool[depth];
+            const poolArray = pool && names[nameIdx] === 'ANCILLARIES' ? { start: recordStart, prefix: buf.slice(recordStart, blkPos), count, contentStart: afterCount, end: null, includesCount: false } : null;
             for (let i = 0; i < count; i++) {
               const sizePos = pos;
               const sizeVal = readVar(pos);
@@ -371,13 +408,14 @@
               pos = vp;
               const bodyEnd = pos + sizeVal;
               if (bodyEnd > end) { stats.malformedRecords++; return; }
-              push(nameIdx, sizePos, sizeLen, sizeVal, blkPos, blkLen, blkVal);
+              push(nameIdx, sizePos, sizeLen, sizeVal, blkPos, blkLen, blkVal, recordStart);
               walkBody(pos, bodyEnd);
               pop();
               pos = bodyEnd;
             }
             // The block size is accepted with or without the count field included.
             if (pos > end || (afterCount + blkVal !== pos && afterSize + blkVal !== pos)) { stats.malformedRecords++; return; }
+            if (poolArray) { poolArray.end = pos; poolArray.includesCount = afterSize + blkVal === pos; pool.arrays.push(poolArray); }
           } else {
             const sizePos = pos;
             const sizeVal = readVar(pos);
@@ -385,7 +423,7 @@
             pos = vp;
             const bodyEnd = pos + sizeVal;
             if (bodyEnd > end) { stats.malformedRecords++; return; }
-            push(nameIdx, sizePos, sizeLen, sizeVal, -1, 0, 0);
+            push(nameIdx, sizePos, sizeLen, sizeVal, -1, 0, 0, recordStart);
             walkBody(pos, bodyEnd);
             pop();
             pos = bodyEnd;
@@ -397,6 +435,9 @@
             if (type !== T_ASCII && type !== T_UTF16) {
               const number = readUInt(seg, type, pos);
               if (number !== null && sMeta[depth]) sMeta[depth].set(ordinal, number);
+              if (names[sName[depth]] === 'CAMPAIGN_COMMAND_QUEUE_INDEX_TABLES' && ordinal === 26) {
+                inventory.counters.push({ value: number, entry: rangeEntry(pos - 1, size + 1) });
+              }
               if (anchorCap && depth === anchorDepth) {
                 if (ordinal === 22) anchorCap.detailsId = number;
                 if (ordinal === 4) anchorCap.characterId = number;
@@ -404,7 +445,10 @@
             }
             if (type === T_ASCII) onAscii(pos, ordinal);
             else if (type === T_UTF16) onUtf16(pos, ordinal);
-            else if (sKind[depth] === KIND_COMPRESSED_INFO && sCap[depth].size === null) sCap[depth].size = readUInt(seg, type, pos);
+            else if (sKind[depth] === KIND_COMPRESSED_INFO && sCap[depth].size === null) {
+              sCap[depth].size = readUInt(seg, type, pos);
+              sCap[depth].sizeField = rangeEntry(pos - 1, size + 1);
+            }
             pos += size;
           } else if (size === -2) {
             const lenPos = pos;
@@ -422,6 +466,7 @@
         }
         ordinal++;
       }
+      if (names[sName[depth]] === 'ANCILLARY') sMeta[depth].set('nodeCount', ordinal);
     }
 
     const root = parseRootHeader(seg);
@@ -429,7 +474,7 @@
     push(root.nameIdx, root.sizePos, root.sizeLen, root.sizeVal, -1, 0, 0);
     walkBody(root.bodyStart, seg.footerOffset);
     pop();
-    return { characters, compressed, stats, metadata };
+    return { characters, compressed, stats, metadata, inventory };
   }
 
   /**

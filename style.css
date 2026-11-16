@@ -20,7 +20,7 @@ pre { white-space: pre-wrap; word-break: break-word; margin: 8px 0 0; }
 .filters label, .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 .filters .check { flex-direction: row; align-items: center; }
 .field { margin: 12px 0; max-width: 100%; }
-select, input[type="search"] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px; max-width: 100%; }
+select, input[type="search"], input[type="number"] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px; max-width: 100%; }
 .table-wrap { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: 6px; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -55,3 +55,8 @@ button, select, summary, input[type="file"]::file-selector-button { min-height: 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .table-wrap { scroll-padding-top: 48px; }
 #status, #export-status, #compatibility { overflow-wrap: anywhere; }
+.item-choice { flex: 1; min-width: 0; }
+#item-quantity { width: 90px; min-height: 32px; }
+#item-pending { padding-left: 20px; }
+#item-pending li { margin: 8px 0; overflow-wrap: anywhere; }
+#item-pending button { margin-left: 12px; }
