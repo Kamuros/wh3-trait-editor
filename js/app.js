@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const Save = window.TwSave, Labels = window.TwLabels;
-  const EDITOR_BUILD = '2026.12.09';
+  const EDITOR_BUILD = '2026.12.09c';
   const el = id => document.getElementById(id);
   const state = { model: null, fileName: '', fields: null, subtypeOrdinal: null, pools: new Map(), labels: new Map(), edits: new Map(), additions: new Map(), busy: false, exporting: false, downloadUrl: null, progressStage: '' };
   const hasChanges = () => state.edits.size > 0 || state.additions.size > 0;
@@ -24,7 +24,7 @@
       const finish = () => { clearTimeout(timer); script.onload = script.onerror = null; script.remove(); resolve(); };
       const timer = setTimeout(finish, 10000);
       script.onload = script.onerror = finish;
-      script.src = `js/game-data.js?v=20261209&retry=${Date.now()}`;
+      script.src = `js/game-data.js?v=20261209c&retry=${Date.now()}`;
       document.head.appendChild(script);
     });
     catalogStatus();

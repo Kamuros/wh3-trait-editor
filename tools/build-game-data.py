@@ -8,7 +8,7 @@ import json
 import pathlib
 import re
 
-SOURCE = '773b6d85b429c2b4b48e235ec8c3d33b273af5cf'  # WH3-Dump: 9.0.5 hotfix
+SOURCE = 'ca81f8b34baa6d0ae277197497ec29162ac58b41'  # WH3-Dump: 9.0.6 hotfix
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source-dir', type=pathlib.Path, required=True)
 args = parser.parse_args()
@@ -44,13 +44,35 @@ for r in db('faction_set_items'):
     if r['set'] not in {v['pool'] for v in items.values() if v['pool']}:
         continue
     sets.setdefault(r['set'], []).append([r['culture'], r['subculture'], r['faction'], r['remove'] == 'true'])
+skills = {r['key']: r for r in db('character_skills')}
+nodes = {r['key']: r for r in db('character_skill_nodes')}
+node_sets = {r['key']: r for r in db('character_skill_node_sets')}
+trait_rules = {}
+for member in db('character_skill_node_set_items'):
+    if member['mod_disabled'] == 'true':
+        continue
+    node, group = nodes.get(member['item']), node_sets.get(member['set'])
+    if not node or not group or not group['agent_subtype_key']:
+        continue
+    skill = skills.get(node['character_skill_key'])
+    if not skill or skill['is_background_skill'] != 'true' or node['points_on_creation'] != '0':
+        continue
+    # Campaign/sex are not yet decoded by the editor: omit restricted choices.
+    if group['campaign_key'] or node['campaign_key'] or skill['is_female_only_background_skill'] == 'true' or skill['is_male_only_background_skill'] == 'true':
+        continue
+    if float(skill['background_weighting']) <= 0:
+        continue
+    rule = [node['character_skill_key'], group['agent_key'], group['faction_key'], group['subculture'], node['faction_key'], node['subculture']]
+    rules = trait_rules.setdefault(group['agent_subtype_key'], [])
+    if rule not in rules:
+        rules.append(rule)
 data = {
-    'version': '9.0.5', 'source': f'https://github.com/Shazbot/WH3-Dump/tree/{SOURCE}',
+    'version': '9.0.6', 'source': f'https://github.com/Shazbot/WH3-Dump/tree/{SOURCE}',
     'labels': labels,
     # Non-generated character types include legendary and other unique/scripted characters.
     'protectedSubtypes': [r['key'] for r in db('agent_subtypes') if r['auto_generate'] == 'false' or r['recruitment_category'] == 'legendary_lords'],
     'regularSubtypes': [r['key'] for r in db('agent_subtypes') if r['auto_generate'] == 'true' and r['recruitment_category'] != 'legendary_lords'],
-    'items': items, 'sets': sets,
+    'items': items, 'sets': sets, 'traitRules': trait_rules,
     'factions': {r['key']: r['subculture'] for r in db('factions')},
     'cultures': {r['subculture']: r['culture'] for r in db('cultures_subcultures')},
 }

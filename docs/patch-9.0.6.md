@@ -1,5 +1,7 @@
 # Patch 9.0.6 review — 2026-12-09
 
+**Update:** the 9.0.6 extract subsequently became available and is now installed. See [verified database update](#verified-906-database-installed). Earlier sections below record the investigation before that release; their missing-database and temporary-exclusion statements are superseded.
+
 ## Inputs and limits
 
 Reviewed Total War: WARHAMMER III 9.0.6 notes supplied by the user and the matching [official Steam announcement](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590825), published December 8, 2026. Source: `Kamuros/wh3-trait-editor`, plain HTML/CSS/JavaScript, no build step, GitHub Pages from `main`.
@@ -67,3 +69,22 @@ Reviewed [RPFM WH3 schema at ddf1dfa](https://github.com/Frodo45127/rpfm-schemas
 The Wise exclusion is **confirmed by patch notes**, scoped using **confirmed 9.0.5 database keys**. It is not presented as an observed 9.0.6 table diff. Excluding both Weapon Master variants is an intentional temporary restriction, not a claim that the game removed both. No unverified replacement key is inserted.
 
 Tests cover Nagash heroes, Tomb Kings ownership, lords, older saves and both Weapon Master variants. Name/browser, inventory and binary-diff suites pass. To finish the database update, obtain the current 9.0.6 versions of the five tables above (RPFM TSV exports, including any mod overrides), plus a fresh 9.0.6 save for layout/build validation. Compare set membership, restrictions and node-to-skill links before enabling editing. No full 9.0.6 database or mod compatibility is claimed.
+
+## Verified 9.0.6 database installed
+
+Source: [WH3-Dump ca81f8b — 9.0.6 hotfix](https://github.com/Shazbot/WH3-Dump/tree/ca81f8b34baa6d0ae277197497ec29162ac58b41), compared against `773b6d85` (9.0.5). Both source revisions were fetched and compared by table/row/column. The following are **confirmed database changes**, replacing the earlier inferences:
+
+| Table | Confirmed change | Editor result |
+| --- | --- | --- |
+| `character_skill_nodes_tables` | The Wise nodes for Tomb Prince, Necrotect, Tomb Herald and Liche Priest (Undeath) gain `subculture = wh2_dlc09_sc_tmb_tomb_kings` | Destination subculture is checked; these Wise choices cannot leak into Nagash's pool |
+| `character_skill_node_set_items_tables` | Both `wh3_dlc29_skill_node_set_nag_tomb_herald` and `wh3_dlc29_skill_node_set_tmb_tomb_herald` replace `wh2_main_skill_innate_all_weapon_master` with `wh2_main_skill_innate_all_weapon_master_melee_only` | The correct variant passes the database filter; the former blanket exclusion is removed |
+| `ancillaries_tables` | `wh2_dlc09_anc_talisman_collar_of_shakkara` changes faction set from `all` to `anc_set_exclusive_tomb_kings` | This item was already excluded from our conservative add list by other restrictions; it remains excluded |
+| `ancillaries_tables` | `wh3_main_anc_nagash_endgame_reward` changes category from weapon to armour | Updated inventory category. This is distinct from `wh3_dlc29_anc_armour_morikhane_the_black_armour`, which was already armour |
+
+The generated catalog contains 12,101 labels, 2,874 item definitions, 356 protected subtypes, and new background-skill rules for 376 subtypes. All selected English labels are identical across these extracts: updating the database alone cannot explain or fix the reported missing character names. The catalog grows from about 1.04 MB to 1.46 MB because the new rules are bundled locally. No external lookup or runtime dependency is added.
+
+Generated addability facts, faction sets, faction/culture mappings, and regular/protected subtype classifications are unchanged between these two source revisions. Therefore the supported 9.0.5 build can retain its existing add-item list. Category display uses current data. The 9.0.6 rules constrain same-subtype donor options; they do not add arbitrary strings to saves. Missing donor/string-table entries can still prevent the corrected Weapon Master variant from appearing.
+
+Code: generator `tools/build-game-data.py`, destination-rule enforcement `patchAllowsTrait` in `js/savefile.js`, version-gated item lists in `js/inventory.js`. UI/export use the same options function. Unknown factions fail closed; unverified campaign/sex-specific options are omitted. This is not a full mod-aware recruitment simulator.
+
+Validation: `tests/name-status.cjs` checks Nagash vs Tomb Kings, the exact Weapon Master replacement, preserved 9.0.5 behavior, unknown factions, automatic names and blocked 9.0.6 writes. All existing parser, localisation, round-trip, inventory and browser-name regression suites pass. No-edit identity and full edited-byte verification remain covered. No new real 9.0.6 save was supplied: **database support is updated, but 9.0.6 save writing remains disabled** pending format/build and in-game validation.

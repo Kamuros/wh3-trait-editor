@@ -23,7 +23,7 @@ Alternatives are innate traits observed on the same character subtype elsewhere 
 
 ## Actual in-game names
 
-Saves store `names_name_...` references rather than displayed names. The editor now includes English name mappings and short labels from a pinned 9.0.5 game-data extract. Standard names resolve automatically; all 50 active names in the larger supplied sample resolve without selecting a language file. See [data sources and eligibility rules](docs/game-data.md).
+Saves store `names_name_...` references rather than displayed names. The editor now includes English name mappings and short labels from a pinned 9.0.6 game-data extract. Standard names resolve automatically; all 50 active names in the larger supplied sample resolve without selecting a language file. See [data sources and eligibility rules](docs/game-data.md).
 
 For another language or mod names, expand **Optional: another language or mod names** and select your `local_*.pack` from `Steam/steamapps/common/Total War WARHAMMER III/data`, or exported localisation files. Imported entries override the built-in English labels. Custom names explicitly stored in the save take priority.
 
@@ -43,7 +43,7 @@ Language data stays in memory for the current page session. Explicit custom-name
 
 The inventory view lists unequipped copies and equipment held by your faction's characters, including legendary characters. Choose an eligible item and quantity, then **Add to pending changes**. Remove an individual queued item or use **Clear changes** to undo selections before exporting.
 
-The add list uses vanilla 9.0.5 random-drop flags and faction/culture restrictions, including universal drops. It excludes unique/legendary, quest-only, mount, restricted-ownership and unsupported items. Not every follower is a random drop, so this is intentionally a subset. Mods may change eligibility. New copies go into the unequipped inventory; existing equipment is untouched. Add at most 100 items per export.
+The add list uses vanilla 9.0.6 random-drop flags (generated addability is unchanged from 9.0.5) and faction/culture restrictions, including universal drops. It excludes unique/legendary, quest-only, mount, restricted-ownership and unsupported items. Not every follower is a random drop, so this is intentionally a subset. Mods may change eligibility. New copies go into the unequipped inventory; existing equipment is untouched. Add at most 100 items per export.
 
 Inventory additions update instance IDs, counts, lengths and, when needed, the string table. Every export is re-read and byte-verified before download. In-game loading of newly added items remains unverified. See [format evidence, tests and limits](docs/inventory-format.md).
 
@@ -51,7 +51,7 @@ Inventory additions update instance IDs, counts, lengths and, when needed, the s
 
 Only `v9.0.5 Build 51143.4399233` is currently enabled for editing, based on two structurally tested modded samples. Other builds or partially parsed saves are read-only. This does not establish in-game or mod/DLC compatibility.
 
-**9.0.6:** the December 8 patch notes have been reviewed. The 9.0.6 choice filter excludes Tomb King Wise for Nagash heroes and temporarily excludes both Tomb Herald Weapon Master variants pending a verified replacement mapping. Full database and save validation are still required before enabling edits. The bundled data remains 9.0.5; 9.0.6 saves are read-only. See the [patch review, evidence and remaining validation](docs/patch-9.0.6.md).
+**9.0.6 database installed:** pinned to `ca81f8b34baa6d0ae277197497ec29162ac58b41`. Trait choices now apply database node-set and node restrictions: Tomb King Wise is restricted to Tomb Kings, and Tomb Heralds use the melee-only Weapon Master variant. The temporary blanket exclusion is removed. Save editing remains read-only for 9.0.6 until its save layout/build is validated. See the [database diff and remaining validation](docs/patch-9.0.6.md#verified-906-database-installed).
 
 The header reports whether the English catalog actually loaded. If it failed, opening a save retries it once; editing stays disabled if eligibility data is unavailable. If names remain unresolved, expand **Name diagnostics**: it distinguishes missing readable name fields from untranslated keys and offers a local JSON report. A translation file cannot fix an unread name record. Reports are not sent automatically.
 

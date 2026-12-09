@@ -24,8 +24,14 @@
   }
   function allowedItems(model) {
     const data = global.TwGameData;
-    if (!data || data.version !== '9.0.5' || !/^v9\.0\.5\s+Build 51143\.4399233(?:\s|$)/.test(model.gameVersion)) return [];
-    return Object.keys(data.items).filter(key => data.items[key].pool && inFactionSet(data, data.items[key].pool, model.playerFaction));
+    if (!data || data.version !== '9.0.6') return [];
+    const legacy = /^v9\.0\.5\s+Build 51143\.4399233(?:\s|$)/.test(model.gameVersion);
+    if (!legacy && !/^v9\.0\.6(?:\s|$)/.test(model.gameVersion)) return [];
+    return Object.keys(data.items).filter(key => {
+      // Generated addability facts are unchanged between the two pinned builds.
+      const item = data.items[key];
+      return item.pool && inFactionSet(data, item.pool, model.playerFaction);
+    });
   }
   function read(model) {
     const pools = model.segments.flatMap(s => s.inventory.pools).filter(p => p.faction === model.playerFaction);

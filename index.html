@@ -5,14 +5,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WH3 · Faction traits and inventory</title>
-  <link rel="stylesheet" href="style.css?v=20261209b">
+  <link rel="stylesheet" href="style.css?v=20261209c">
 </head>
 <body>
   <header>
     <p class="eyebrow">TOTAL WAR: WARHAMMER III</p>
     <h1>Your faction’s traits and inventory</h1>
     <p>Choose a save, review your characters, and download an edited copy. Files stay in your browser.</p>
-    <p id="catalog-status" role="status">Editor 2026.12.09 · Checking English name data…</p>
+    <p id="catalog-status" role="status">Editor 2026.12.09c · Checking English name data…</p>
   </header>
   <main>
     <section class="card">
@@ -32,7 +32,7 @@
       <p id="compatibility" role="status"></p>
       <details id="language-panel">
         <summary>Optional: another language or mod names</summary>
-        <p>English names and labels for game version 9.0.5 are included and load automatically. To override them, select your language’s <code>local_*.pack</code> from the game’s <code>data</code> folder, or a mod’s <code>.pack</code>, exported <code>.loc</code> or localisation <code>.tsv</code> files. These optional files stay on your device and must be selected again after refreshing.</p>
+        <p>English names and labels for game version 9.0.6 are included and load automatically. To override them, select your language’s <code>local_*.pack</code> from the game’s <code>data</code> folder, or a mod’s <code>.pack</code>, exported <code>.loc</code> or localisation <code>.tsv</code> files. These optional files stay on your device and must be selected again after refreshing.</p>
         <label class="field">Optional language files <input type="file" id="language" accept=".pack,.loc,.tsv" multiple></label>
         <p id="language-status" role="status">Built-in English names are ready. No language file is required for standard game characters.</p>
       </details>
@@ -44,7 +44,7 @@
         <label>Search <input type="search" id="search" placeholder="Character, type, or trait"></label>
         <label class="check"><input type="checkbox" id="inactive"> Include reserve / inactive records</label>
       </div>
-      <p class="note">Only your faction’s regular characters are listed. Legendary and unique characters are excluded and cannot be edited. Alternatives are traits already found on the same character type elsewhere in this save.</p>
+      <p class="note">Only your faction’s regular characters are listed. Legendary and unique characters are excluded and cannot be edited. Alternatives are traits already found on the same character type elsewhere in this save. For 9.0.6, choices are also checked against the database’s subtype, agent, faction and subculture rules.</p>
       <p id="name-coverage" role="status"></p>
       <a id="language-link" href="#language-panel" hidden>Add translations for unresolved mod names</a>
       <p class="note">“Approximate” labels are derived from game IDs and may differ from the in-game wording. Matching language files provide the game’s labels.</p>
@@ -70,7 +70,7 @@
         <tbody id="inventory-rows"></tbody>
       </table></div>
       <h3>Add eligible items</h3>
-      <p class="note">The list uses vanilla 9.0.5 random-drop pools for your faction, including universal drops. Unique, legendary, quest-only, mount and unsupported items are excluded. Mods may change these rules. Up to 100 items can be added per export.</p>
+      <p class="note">The list uses version-matched vanilla random-drop pools for your faction, including universal drops. Unique, legendary, quest-only, mount and unsupported items are excluded. Mods may change these rules. Up to 100 items can be added per export.</p>
       <p id="inventory-compatibility" role="status"></p>
       <div class="filters">
         <label>Item type <select id="item-type"><option value="all">All types</option><option value="follower">Followers</option><option value="banner">Banners</option><option value="weapon">Weapons</option><option value="armour">Armour</option><option value="talisman">Talismans</option><option value="enchanted_item">Enchanted items</option><option value="arcane_item">Arcane items</option></select></label>
@@ -104,12 +104,12 @@
   </main>
   <footer>Unofficial fan tool. Not affiliated with Creative Assembly or Games Workshop.</footer>
   <script src="js/vendor/fzstd.js" integrity="sha384-j11FJIL1HatEZOwEloCeZcNzDESMGs1ncTc2Kt0LgG0QpBU7lZHgyGU0Mif1OHeH"></script>
-  <script src="js/game-data.js?v=20261209b"></script>
-  <script src="js/localisation.js?v=20261209b"></script>
-  <script src="js/lzma.js?v=20261209b"></script>
-  <script src="js/esf.js?v=20261209b"></script>
-  <script src="js/inventory.js?v=20261209b"></script>
-  <script src="js/savefile.js?v=20261209b"></script>
-  <script src="js/app.js?v=20261209b"></script>
+  <script src="js/game-data.js?v=20261209c"></script>
+  <script src="js/localisation.js?v=20261209c"></script>
+  <script src="js/lzma.js?v=20261209c"></script>
+  <script src="js/esf.js?v=20261209c"></script>
+  <script src="js/inventory.js?v=20261209c"></script>
+  <script src="js/savefile.js?v=20261209c"></script>
+  <script src="js/app.js?v=20261209c"></script>
 </body>
 </html>
