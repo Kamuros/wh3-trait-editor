@@ -1,0 +1,51 @@
+# Patch 9.0.6 review — 2026-12-09
+
+## Inputs and limits
+
+Reviewed Total War: WARHAMMER III 9.0.6 notes supplied by the user and the matching [official Steam announcement](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590825), published December 8, 2026. Source: `Kamuros/wh3-trait-editor`, plain HTML/CSS/JavaScript, no build step, GitHub Pages from `main`.
+
+Missing: a freshly saved 9.0.6 file, its exact build string, current mod list and load order, matching 9.0.6 database/localisation extract, and an in-game round trip. The earlier private saves cannot be retrieved in this workspace; previous real-save measurements are historical evidence, not a fresh test. There is no official binary format specification in these notes. The existing parser's supported record layout was inferred from earlier samples; unchanged 9.0.6 layout is **not confirmed**.
+
+The [pinned English/game-data source](https://github.com/Shazbot/WH3-Dump/tree/773b6d85b429c2b4b48e235ec8c3d33b273af5cf) and its current main commit were still labelled **9.0.5 hotfix** when checked. It has not been relabelled as 9.0.6.
+
+## Patch impact
+
+All game changes below are **confirmed by the official announcement**. Editor implications are analysis, not claims about an undocumented binary layout.
+
+| Patch change | Website implication / action |
+| --- | --- |
+| Nagash heroes lose access to the Tomb King Wise trait | Before enabling 9.0.6 edits, validate exact faction/subtype eligibility against updated data. The existing same-subtype donor pool can contain old or foreign-faction entries; observing a trait is not proof it remains valid. Do not blacklist every label named Wise: multiple distinct keys exist. |
+| Tomb Heralds receive the correct Weapon Master version | Validate the exact allowed variant. Both `wh2_main_skill_innate_all_weapon_master` and `wh2_main_skill_innate_all_weapon_master_melee_only` have the same English label in the old catalog. Patch prose alone cannot identify the intended mapping. |
+| Morikhane, The Black Armour changes from weapon slot to armour slot | The website's existing catalog already classifies `wh3_dlc29_anc_armour_morikhane_the_black_armour` as armour and excludes it from additions. No website slot rewrite is needed; the game controls equipment slots. Recheck updated source data when available. |
+| Scavenger loses a redundant magic-item-drop bonus; Drowned Sailor and Flail of a Thousand Coughs effects fixed | The editor displays names/categories, not effect values or battle calculations. No effect formula needs updating here. |
+| Lexicon of Unlearning no longer deletes background traits | Keep characters with missing innate traits visible and read-only. Do not fabricate a replacement for a previously deleted trait. The notes do not establish whether existing affected saves are repaired. |
+| Various localised strings updated | Refresh bundled labels from a verified 9.0.6 source when available. Current English mappings remain an explicitly labelled 9.0.5 fallback. |
+| Confederation, immortality, named-character, battle, UI and achievement fixes | No documented change to the save ownership join or name layout. Continue excluding unique characters from trait editing. Do not change parsing offsets based on patch wording alone. |
+
+Trait donors are collected by subtype at [js/savefile.js:167](../js/savefile.js#L167); the export guard checks the same observed pool at [js/savefile.js:245](../js/savefile.js#L245). Inventory additions independently require the known 9.0.5 build at [js/inventory.js:25](../js/inventory.js#L25). Updated pool rules, exact build identification, byte verification and in-game validation remain prerequisites for adding 9.0.6 editing support.
+
+## Findings and changes
+
+**High — missing catalog could remove legendary-type protection.** Trigger: the `game-data.js` request fails while the remaining application scripts load. Previously the known protected-type set could become empty and regular classification checks were skipped, leaving unique characters without save-provided unique markers exposed to edits. Evidence: catalog-derived classification at [js/savefile.js:70](../js/savefile.js#L70) and export protection at [js/savefile.js:248](../js/savefile.js#L248). An unintended unique-trait change could look valid to the user; save corruption was not demonstrated. The model now blocks all edits when the bundled eligibility catalog is absent ([js/savefile.js:85](../js/savefile.js#L85)). Browser and model tests simulate failure and confirm editing is refused. No dependency was added.
+
+**High risk if 9.0.6 were enabled using old eligibility.** Wise and Weapon Master changes mean a structurally valid edit could assign a trait the updated game should not offer. This is a compatibility risk, not a demonstrated bypass: the previous version guard already rejected 9.0.6 edits. The guard remains in place with a specific explanation and explicit old-data warning ([js/savefile.js:89](../js/savefile.js#L89)). A 9.0.5 save also gets a migration notice if the user now plays 9.0.6. No unknown build is silently enabled.
+
+**Medium — misleading name fallback and catalog failure handling.** Previously the page asserted that English names were ready regardless of load success, all unresolved names were attributed to translations, and inventory category access could throw when the catalog was absent. The header now checks actual catalog availability, opening a save retries a failed script load once, and inventory display tolerates unavailable labels ([js/app.js:15](../js/app.js#L15), [js/app.js:194](../js/app.js#L194)). Name reports distinguish absent readable fields from missing translations ([js/localisation.js:120](../js/localisation.js#L120), [js/app.js:161](../js/app.js#L161)). The retry only requests the site's own static catalog; it never transmits save contents.
+
+**Reported all-character name failure remains unresolved for the user's current save.** On the deployed site before these changes, the full 12,101-label catalog loaded and the two name keys `names_name_2051207878` / `names_name_817148109` resolved to “Roderika Barrichmere.” The new synthetic save tests also exercise the parser-to-display path with these keys and transferred faction ownership. This does not reproduce or explain the user's particular save. A fresh affected save, or the new diagnostic report as a first step, is needed to distinguish record parsing from new/modded names. No speculative parser offsets or guessed character names were introduced. The structured extraction remains at [js/esf.js:328](../js/esf.js#L328).
+
+## Before / after validation
+
+| Scenario | Before | After |
+| --- | --- | --- |
+| Known English name references | Resolve when catalog loads | Same names; actual load status displayed |
+| Catalog request fails once | Misleading ready status; unresolved names | One automatic retry on opening a save restores names |
+| Catalog remains unavailable | Eligibility protection incomplete; inventory render could throw | Explicit read-only state; inventory still displays; no uncaught browser error in regression |
+| Record has no readable name fields | Suggested importing language data | Explicit record-reading diagnosis; translation link hidden when it cannot help |
+| Unknown name key | Generic language-data message | Missing-key diagnosis with bounded downloadable examples |
+| 9.0.6 save | Generic unsupported-build warning | Still read-only, with patch-specific reasons and data-version warning |
+| Asset caching | Previous release query tags | New release query tags on first reload |
+
+Passed all six existing Node suites plus `tests/name-status.cjs` and `tests/browser-names.cjs`. These include 128 seeded binary-diff cases, two synthetic golden fixtures, no-edit byte identity, edited-field verification, compressed round trips, inventory insertion verification, and u64/float32/BOM/newline/trailing-byte preservation. The new browser suite covers healthy, transient-failure, permanent-failure, missing-record, unknown-key and 9.0.6 cases; diagnostic download; disabled editing; 320px page reflow; no browser storage or external requests. It is not a complete WCAG audit or an in-game test.
+
+No save writer, compression algorithm, data format or dependency changed. No speed improvement is claimed. Catalog counts are cached per catalog object; healthy loads make no extra catalog request. A failed load retries once with a ten-second timeout. Real-save performance was not remeasured in this workspace. The existing file/memory limits remain unchanged.

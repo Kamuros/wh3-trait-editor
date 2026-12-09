@@ -51,6 +51,10 @@ Inventory additions update instance IDs, counts, lengths and, when needed, the s
 
 Only `v9.0.5 Build 51143.4399233` is currently enabled for editing, based on two structurally tested modded samples. Other builds or partially parsed saves are read-only. This does not establish in-game or mod/DLC compatibility.
 
+**9.0.6:** the December 8 patch notes have been reviewed. Nagash hero Wise eligibility and Tomb Herald Weapon Master variants need updated rules before enabling edits. The bundled data remains 9.0.5; 9.0.6 saves are read-only. See the [patch review, evidence and remaining validation](docs/patch-9.0.6.md).
+
+The header reports whether the English catalog actually loaded. If it failed, opening a save retries it once; editing stays disabled if eligibility data is unavailable. If names remain unresolved, expand **Name diagnostics**: it distinguishes missing readable name fields from untranslated keys and offers a local JSON report. A translation file cannot fix an unread name record. Reports are not sent automatically.
+
 Export shows progress beside the button and keeps a **Download again** link until you change selections. Success confirms the file was prepared and download requested, not that the browser saved it to disk. Close the game before copying an edited save, keep backups, and consider cloud-sync conflicts. Selections exist only in the current tab.
 
 Limits: 64 MiB input, 256 MiB total expanded bytes, eight containers. Larger accepted files may take longer and use considerably more memory. See the [review, findings and performance targets](docs/review-2026-11-12.md) and the [measured before/after comparison](docs/before-after.md).
@@ -74,7 +78,10 @@ node tests/localisation.cjs
 node tests/roundtrip.cjs
 node tests/compressed-roundtrip.cjs
 node tests/inventory.cjs
+node tests/name-status.cjs
 ```
+
+With Playwright and Chromium already installed in a test environment, `node tests/browser-names.cjs` checks automatic English names, catalog failure/retry, missing-name diagnostics and 9.0.6 read-only controls using synthetic saves. No browser dependency is shipped with the editor.
 
 Tests use synthetic fixtures, including compressed/uncompressed language packs, Unicode, name translation, current faction ownership, transferred characters, reserves and malformed data. The supplied real saves were additionally checked locally. The larger sample passes a combined trait/inventory export with a new string key and full byte verification. See the [inventory investigation and before/after comparison](docs/inventory-format.md). No user save or imported language file is included in the repository; bundled English labels come from the documented public source.
 

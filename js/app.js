@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const Save = window.TwSave, Labels = window.TwLabels;
+  const EDITOR_BUILD = '2026.12.09';
   const el = id => document.getElementById(id);
   const state = { model: null, fileName: '', fields: null, subtypeOrdinal: null, pools: new Map(), labels: new Map(), edits: new Map(), additions: new Map(), busy: false, exporting: false, downloadUrl: null, progressStage: '' };
   const hasChanges = () => state.edits.size > 0 || state.additions.size > 0;
@@ -11,6 +12,24 @@
   const options = ch => Save.optionsFor(ch, state.pools, state.subtypeOrdinal);
   const trait = key => Labels.trait(state.labels, key);
   function status(id, message, kind = '') { el(id).textContent = message; el(id).className = kind; }
+  function catalogStatus() {
+    const info = Labels.catalogInfo();
+    status('catalog-status', info.available ? `Editor ${EDITOR_BUILD} · English catalog ${info.version}: ${info.names.toLocaleString()} name entries loaded.` : `Editor ${EDITOR_BUILD} · English name catalog failed to load. It will be retried when you open a save.`, info.available ? 'note' : 'error');
+    if (!info.available) status('language-status', 'The bundled name data is unavailable. Reload the page or select optional language files; names may be unresolved.', 'error');
+  }
+  async function ensureCatalog() {
+    if (Labels.catalogInfo().available) return;
+    await new Promise(resolve => {
+      const script = document.createElement('script');
+      const finish = () => { clearTimeout(timer); script.onload = script.onerror = null; script.remove(); resolve(); };
+      const timer = setTimeout(finish, 10000);
+      script.onload = script.onerror = finish;
+      script.src = `js/game-data.js?v=20261209&retry=${Date.now()}`;
+      document.head.appendChild(script);
+    });
+    catalogStatus();
+    if (Labels.catalogInfo().available) status('language-status', 'Built-in English name data loaded successfully. Optional language files override it.', 'ok');
+  }
   function clearDownload() {
     if (state.downloadUrl) URL.revokeObjectURL(state.downloadUrl);
     state.downloadUrl = null;
@@ -54,6 +73,7 @@
       if (file.size > Save.MAX_INPUT_BYTES) throw new Error('Save exceeds the 64 MiB input limit. Use a smaller save.');
       const bytes = new Uint8Array(await file.arrayBuffer());
       await progress('Reading your save…', 0);
+      await ensureCatalog();
       state.model = await Save.load(bytes, progress);
       state.fileName = file.name;
       state.fields = Save.detectFields(state.model.characters);
@@ -72,7 +92,7 @@
       refresh();
       el('summary-section').hidden = false; el('technical-section').hidden = false;
       const available = Boolean(state.model.playerFaction);
-      status('compatibility', state.model.editBlockers.length ? state.model.editBlockers.join(' ') : `${state.model.gameVersion}. Structural tests cover supplied samples only; DLC/mod eligibility and in-game results are not guaranteed.`, state.model.editBlockers.length ? 'error' : 'note');
+      status('compatibility', [...(state.model.editBlockers.length ? state.model.editBlockers : [`${state.model.gameVersion}. Structural tests cover supplied samples only; DLC/mod eligibility and in-game results are not guaranteed.`]), ...state.model.compatibilityNotes].join(' '), state.model.editBlockers.length ? 'error' : 'note');
       el('edit-section').hidden = !available; el('export-section').hidden = !available;
       el('inventory-section').hidden = !available;
       status('status', available ? `Loaded ${file.name}.` : 'The player faction could not be identified. Editing is disabled; see Technical details.', available ? 'ok' : 'error');
@@ -88,6 +108,7 @@
     el('summary').textContent = `${active} regular active character(s). ${model.protectedCharacters.filter(c => c.active).length} legendary / unique characters excluded. ${withoutTrait} without a recognised innate trait (read-only). ${model.playerCharacters.length - active} additional regular records are hidden unless you include reserve / inactive records.`;
     el('diagnostics').textContent = [
       `Player faction: ${model.playerFaction || 'unknown'}`,
+      `Editor build: ${EDITOR_BUILD}; save version: ${model.gameVersion || 'unknown'}; catalog: ${Labels.catalogInfo().version}`,
       `Local faction comes from CAMPAIGN_SETUP_LOCAL, with SAVE_GAME_HEADER as fallback.`,
       `Active ownership: FACTION/CHARACTER links to CHARACTER_DETAILS; internal colonel records excluded.`,
       ...model.segments.map(s => `${s.label}: 0x${s.signature.toString(16)}, ${s.scanStats.records} records; ${s.scanStats.malformedRecords} malformed; ${s.scanStats.partialRecords} partially skipped`),
@@ -111,7 +132,7 @@
   }
   function buildRow(ch) {
     const row = document.createElement('tr'); row.classList.toggle('changed', state.edits.has(ch));
-    const name = cell(row, Labels.character(state.labels, ch), [Labels.needsNameData(state.labels, ch) ? 'Needs matching game / mod language data' : `ID ${ch.detailsId ?? ch.id}`, ch.active ? '' : 'Reserve / inactive record'].filter(Boolean).join(' · '));
+    const name = cell(row, Labels.character(state.labels, ch), [Labels.nameProblem(state.labels, ch) || `ID ${ch.detailsId ?? ch.id}`, ch.active ? '' : 'Reserve / inactive record'].filter(Boolean).join(' · '));
     name.title = (ch.nameParts || []).map(p => p.key || p.text).filter(Boolean).join(' · ');
     cell(row, Labels.subtype(state.labels, subtype(ch)), type(ch) === 'general' ? 'Lord' : 'Hero').title = subtype(ch);
     cell(row, ch.innateKey ? trait(ch.innateKey) : ch.innateKeys.length ? 'Multiple innate traits' : 'No recognised innate trait', ch.innateKey && !Labels.hasTraitLabel(state.labels, ch.innateKey) ? 'Approximate label from game ID' : '').title = ch.innateKeys.join(', ');
@@ -140,8 +161,11 @@
   function renderTable() {
     const visible = visibleCharacters();
     const missing = visible.filter(ch => Labels.needsNameData(state.labels, ch)).length;
-    el('name-coverage').textContent = missing ? `${missing} of ${visible.length} names are not in the built-in English data. Add matching mod translations if available.` : `${visible.length} listed character name(s) resolved automatically or from your optional translations.`;
-    el('language-link').hidden = !missing;
+    const report = Labels.nameDiagnostics(state.labels, visible);
+    el('name-coverage').textContent = missing ? `${missing} of ${visible.length} names are unresolved. ${report.withoutNameFields} have no readable name fields; the others need matching language entries${report.catalog.available ? '' : ' (English catalog unavailable)'}. See Name diagnostics below.` : `${visible.length} listed character name(s) resolved automatically or from your optional translations.`;
+    el('language-link').hidden = !missing || missing === report.withoutNameFields;
+    el('name-diagnostics').textContent = JSON.stringify({ editorBuild: EDITOR_BUILD, saveVersion: state.model.gameVersion, ...Labels.nameDiagnostics(state.labels, state.model.playerCharacters) }, null, 2);
+    el('name-diagnostics-panel').hidden = !state.model.playerCharacters.some(ch => Labels.needsNameData(state.labels, ch));
     el('rows').replaceChildren(...visible.slice(0, 1000).map(buildRow));
     el('table-note').textContent = visible.length ? `${visible.length} character(s)${visible.length > 1000 ? ' — showing the first 1,000; narrow your search' : ''}.` : 'No characters match. Try another filter or include reserve / inactive records.';
     const hidden = el('inactive').checked ? 0 : visibleCharacters(true).length - visible.length;
@@ -167,15 +191,15 @@
       if (item.owner) { group.equipped++; group.owners.push(Labels.character(state.labels, item.owner)); } else group.unequipped++;
     }
     for (const key of state.additions.keys()) if (!groups.has(key)) groups.set(key, { unequipped: 0, equipped: 0, owners: [] });
-    const rows = [...groups].sort(([a], [b]) => Labels.item(state.labels, a).localeCompare(Labels.item(state.labels, b))).filter(([key]) => [Labels.item(state.labels, key), key, window.TwGameData.items[key]?.category].join(' ').toLowerCase().includes(query)).map(([key, group]) => {
+    const rows = [...groups].sort(([a], [b]) => Labels.item(state.labels, a).localeCompare(Labels.item(state.labels, b))).filter(([key]) => [Labels.item(state.labels, key), key, window.TwGameData?.items?.[key]?.category].join(' ').toLowerCase().includes(query)).map(([key, group]) => {
       const row = document.createElement('tr'); row.classList.toggle('changed', state.additions.has(key));
       cell(row, Labels.item(state.labels, key)).title = key;
-      cell(row, (window.TwGameData.items[key]?.category || 'Unknown').replace(/_/g, ' '));
+      cell(row, (window.TwGameData?.items?.[key]?.category || 'Unknown').replace(/_/g, ' '));
       cell(row, group.unequipped); cell(row, group.equipped, group.owners.join(', ')); cell(row, state.additions.get(key) || 0); return row;
     });
     el('inventory-rows').replaceChildren(...rows);
     const unequipped = inv.owned.filter(i => !i.owner).length;
-    el('inventory-summary').textContent = `${unequipped} unequipped item(s), ${inv.owned.length - unequipped} equipped. ${inv.allowed.length} eligible drop types available to add.`;
+    el('inventory-summary').textContent = `${unequipped} unequipped item(s), ${inv.owned.length - unequipped} equipped. ${state.model.editBlockers.length ? 'Adding items is disabled; see the compatibility notice.' : `${inv.allowed.length} eligible drop types available to add.`}`;
     status('inventory-compatibility', [...state.model.editBlockers, ...inv.blockers].join(' '), inv.blockers.length ? 'error' : 'note');
     el('item-pending').replaceChildren(...[...state.additions].map(([key, count]) => {
       const li = document.createElement('li'); li.textContent = `${Labels.item(state.labels, key)} × ${count}`;
@@ -260,4 +284,9 @@
   el('subtype-field').addEventListener('change', e => { state.subtypeOrdinal = e.target.value === '' ? null : Number(e.target.value); state.edits.clear(); clearDownload(); refresh(); });
   el('build').addEventListener('click', buildAndDownload);
   el('reset').addEventListener('click', () => { state.edits.clear(); state.additions.clear(); clearDownload(); status('export-status', ''); status('item-status', ''); renderTable(); renderInventory(); renderPending(); });
+  el('download-name-diagnostics').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([el('name-diagnostics').textContent], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'wh3-name-diagnostics.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  catalogStatus();
 })();

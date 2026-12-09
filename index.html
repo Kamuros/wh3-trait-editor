@@ -5,13 +5,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WH3 · Faction traits and inventory</title>
-  <link rel="stylesheet" href="style.css?v=20261117">
+  <link rel="stylesheet" href="style.css?v=20261209">
 </head>
 <body>
   <header>
     <p class="eyebrow">TOTAL WAR: WARHAMMER III</p>
     <h1>Your faction’s traits and inventory</h1>
     <p>Choose a save, review your characters, and download an edited copy. Files stay in your browser.</p>
+    <p id="catalog-status" role="status">Editor 2026.12.09 · Checking English name data…</p>
   </header>
   <main>
     <section class="card">
@@ -47,6 +48,12 @@
       <p id="name-coverage" role="status"></p>
       <a id="language-link" href="#language-panel" hidden>Add translations for unresolved mod names</a>
       <p class="note">“Approximate” labels are derived from game IDs and may differ from the in-game wording. Matching language files provide the game’s labels.</p>
+      <details id="name-diagnostics-panel" hidden>
+        <summary>Name diagnostics</summary>
+        <p class="note">Distinguishes unread name fields from missing translations. The downloadable report contains version information, counts and up to ten unresolved name-key examples. It does not include the save file or custom name text, and is not sent anywhere automatically.</p>
+        <pre id="name-diagnostics"></pre>
+        <button id="download-name-diagnostics" type="button" class="secondary">Download name diagnostics</button>
+      </details>
       <p id="table-note" role="status"></p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Character traits"><table>
         <thead><tr><th>Character</th><th>Character type</th><th>Current trait</th><th>Change to</th></tr></thead>
@@ -97,12 +104,12 @@
   </main>
   <footer>Unofficial fan tool. Not affiliated with Creative Assembly or Games Workshop.</footer>
   <script src="js/vendor/fzstd.js" integrity="sha384-j11FJIL1HatEZOwEloCeZcNzDESMGs1ncTc2Kt0LgG0QpBU7lZHgyGU0Mif1OHeH"></script>
-  <script src="js/game-data.js?v=20261117"></script>
-  <script src="js/localisation.js?v=20261117"></script>
-  <script src="js/lzma.js?v=20261117"></script>
-  <script src="js/esf.js?v=20261117"></script>
-  <script src="js/inventory.js?v=20261117"></script>
-  <script src="js/savefile.js?v=20261117"></script>
-  <script src="js/app.js?v=20261117"></script>
+  <script src="js/game-data.js?v=20261209"></script>
+  <script src="js/localisation.js?v=20261209"></script>
+  <script src="js/lzma.js?v=20261209"></script>
+  <script src="js/esf.js?v=20261209"></script>
+  <script src="js/inventory.js?v=20261209"></script>
+  <script src="js/savefile.js?v=20261209"></script>
+  <script src="js/app.js?v=20261209"></script>
 </body>
 </html>

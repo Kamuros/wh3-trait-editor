@@ -116,6 +116,26 @@
     const parts = (ch.nameParts || []).filter(p => p.key || p.text);
     return !parts.length || parts.some(p => !p.text && !resolve(table, p.key));
   }
+  let catalogReference, catalogSummary;
+  function catalogInfo() {
+    const data = global.TwGameData;
+    if (catalogSummary && catalogReference === data) return catalogSummary;
+    const keys = Object.keys(data?.labels || {}), names = keys.filter(key => /^names_name_\d+$/.test(key)).length;
+    catalogReference = data;
+    return catalogSummary = { available: names > 0, version: data?.version || 'unavailable', labels: keys.length, names };
+  }
+  function nameProblem(table, ch) {
+    if (!needsNameData(table, ch)) return '';
+    if (!(ch.nameParts || []).some(p => p.key || p.text)) return 'No readable name fields in this record';
+    return catalogInfo().available ? 'Name keys missing from the English catalog / imported translations' : 'English name catalog did not load';
+  }
+  function nameDiagnostics(table, characters) {
+    const missing = characters.filter(ch => needsNameData(table, ch));
+    return { catalog: catalogInfo(), characters: characters.length, unresolved: missing.length,
+      withoutNameFields: missing.filter(ch => !(ch.nameParts || []).some(p => p.key || p.text)).length,
+      examples: missing.slice(0, 10).map(ch => ({ id: ch.detailsId ?? ch.id, problem: nameProblem(table, ch),
+        keys: (ch.nameParts || []).map(p => p.key).filter(k => typeof k === 'string' && k).slice(0, 8) })) };
+  }
   function item(table, key) { return resolve(table, 'ancillaries_onscreen_name_' + key) || title(key); }
-  global.TwLabels = { parseLoc, readFile, resolve, trait, hasTraitLabel, subtype, character, needsNameData, item };
+  global.TwLabels = { parseLoc, readFile, resolve, trait, hasTraitLabel, subtype, character, needsNameData, catalogInfo, nameProblem, nameDiagnostics, item };
 })(window);

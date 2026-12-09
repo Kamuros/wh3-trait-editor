@@ -79,11 +79,20 @@
     model.protectedCharacters = model.factionCharacters.filter(c => c.protected);
     model.playerCharacters = model.factionCharacters.filter(c => !c.protected);
     model.gameVersion = meta.find(m => m.gameVersion)?.gameVersion || '';
+    model.gamePatch = /^v(\d+\.\d+\.\d+)(?:\s|$)/.exec(model.gameVersion)?.[1] || '';
+    model.compatibilityNotes = [];
     model.editBlockers = [];
+    if (global.TwInventory && (!global.TwGameData?.labels || !global.TwGameData?.regularSubtypes?.length)) {
+      model.editBlockers.push('Read-only: the bundled English / eligibility catalog did not load. Reload the editor and open the save again.');
+    }
     if (meta.some(m => m.gameVersion && m.gameVersion !== model.gameVersion)) model.editBlockers.push('Read-only: container version labels disagree.');
-    if (!/^v9\.0\.5\s+Build 51143\.4399233(?:\s|$)/.test(model.gameVersion)) {
+    if (model.gamePatch === '9.0.6') {
+      model.editBlockers.push('Read-only: 9.0.6 patch notes have been reviewed, but its save layout and updated eligibility data have not been validated. Names and inventory can be inspected; export is disabled.');
+      model.compatibilityNotes.push('9.0.6 changes Wise eligibility for Nagash heroes and the Weapon Master variant for Tomb Heralds. The bundled catalog is still 9.0.5; labels are a fallback, not a verified 9.0.6 database.');
+    } else if (!/^v9\.0\.5\s+Build 51143\.4399233(?:\s|$)/.test(model.gameVersion)) {
       model.editBlockers.push(`Read-only: ${model.gameVersion || 'unknown game version'}. Only v9.0.5 Build 51143.4399233 has been structurally tested.`);
     }
+    if (model.gamePatch === '9.0.5') model.compatibilityNotes.push('This save is from 9.0.5. If you now play 9.0.6, load and save it in the game first; the newer patch changes trait eligibility. Editing 9.0.6 saves is not yet validated.');
     if (model.problems.length || model.segments.some(s => s.scanStats.partialRecords || s.scanStats.malformedRecords || s.scanStats.incompleteCompressed)) {
       model.editBlockers.push('Read-only: some save records could not be fully read. Use a supported save and report Technical details.');
     }

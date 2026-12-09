@@ -1,0 +1,55 @@
+// Self-contained browser regression; Playwright is a test-only dependency.
+const { chromium } = require('playwright'), fs = require('node:fs'), http = require('node:http'), path = require('node:path'), assert = require('node:assert/strict');
+const { fixture } = require('./fixtures/names.cjs');
+const root = path.resolve(__dirname, '..');
+(async () => {
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost'), file = path.resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
+    if (!file.startsWith(root + '/')) { res.writeHead(403); res.end(); return; }
+    fs.readFile(file, (error, data) => { res.writeHead(error ? 404 : 200, { 'Content-Type': file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html' }); res.end(error ? 'Not found' : data); });
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`, browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  try {
+    for (const scenario of ['normal', 'retry', 'failed', 'absent', 'unknown', '9.0.6']) {
+      const page = await browser.newPage(), errors = [], requests = [];
+      page.on('pageerror', e => errors.push(e.message)); page.on('request', r => requests.push(r.url()));
+      let catalogRequests = 0;
+      await page.route('**/js/game-data.js?*', route => {
+        catalogRequests++;
+        return scenario === 'failed' || (scenario === 'retry' && catalogRequests === 1) ? route.abort() : route.continue();
+      });
+      await page.goto(base);
+      if (['retry', 'failed'].includes(scenario)) assert.match(await page.locator('#catalog-status').innerText(), /failed to load/);
+      await page.locator('#file').setInputFiles({ name: 'synthetic.save', mimeType: 'application/octet-stream', buffer: fixture(scenario === '9.0.6' ? 'v9.0.6 Build 999' : undefined, scenario) });
+      await page.waitForFunction(() => document.getElementById('status').textContent.startsWith('Loaded'));
+      assert.equal(await page.locator('#rows tr').count(), 2);
+      assert.equal(await page.locator('#inventory-rows tr').count(), 1);
+      if (['normal', 'retry', '9.0.6'].includes(scenario)) {
+        assert.match(await page.locator('#rows tr').first().innerText(), /Roderika Barrichmere/);
+        assert(await page.locator('#name-diagnostics-panel').isHidden());
+      } else {
+        assert(await page.locator('#name-diagnostics-panel').isVisible());
+        await page.locator('#name-diagnostics-panel summary').click();
+        const download = page.waitForEvent('download'); await page.locator('#download-name-diagnostics').click();
+        const report = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
+        assert.equal(report.unresolved, 2); assert.equal(report.withoutNameFields, scenario === 'absent' ? 2 : 0);
+        assert.equal(report.catalog.available, scenario !== 'failed');
+        assert(!JSON.stringify(report).includes('synthetic.save'));
+      }
+      if (scenario === 'retry' || scenario === 'failed') assert.equal(catalogRequests, 2);
+      if (scenario === 'failed' || scenario === '9.0.6') {
+        assert.match(await page.locator('#compatibility').innerText(), /Read-only/);
+        assert(await page.locator('#build').isDisabled()); assert(await page.locator('#add-item').isDisabled());
+        for (const select of await page.locator('#rows select').all()) assert(await select.isDisabled());
+      }
+      if (scenario === 'absent') assert(await page.locator('#language-link').isHidden());
+      await page.setViewportSize({ width: 320, height: 800 });
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+      assert(requests.every(url => url.startsWith(base))); assert.deepEqual(errors, []);
+      await page.close();
+    }
+    console.log('PASS: browser names, catalog retry/failure, inventory fallback, missing fields vs translations, diagnostic download, 9.0.6 disabled edits, mobile reflow, no storage or external requests');
+  } finally { await browser.close(); await new Promise(r => server.close(r)); }
+})().catch(e => { console.error(e); process.exitCode = 1; });
