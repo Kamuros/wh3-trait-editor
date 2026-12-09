@@ -15,9 +15,18 @@ const { TwSave: Save, TwLabels: L } = ctx, labels = new Map(), progress = async 
   assert.equal((await Save.verify(output, m, edits, progress)).length, 0);
   const updated = await Save.load(fixture('v9.0.6 Build 999'), progress);
   assert.equal(L.character(labels, updated.playerCharacters[0]), 'Roderika Barrichmere');
-  assert(updated.editBlockers.some(s => s.includes('9.0.6 patch notes')));
+  assert.equal(updated.editBlockers.length, 0);
+  assert(updated.compatibilityNotes.some(s => s.includes('not been tested in game')));
   assert(updated.inventory.allowed.length > 0);
-  await assert.rejects(() => Save.build(updated, new Map([[updated.playerCharacters[0], updated.playerCharacters[1].innateKey]]), progress), /Read-only/);
+  const edits906 = new Map([[updated.playerCharacters[0], updated.playerCharacters[1].innateKey]]);
+  const output906 = await Save.build(updated, edits906, progress);
+  assert.equal((await Save.verify(output906, updated, edits906, progress)).length, 0);
+  assert.equal((await Save.load(output906, progress)).playerCharacters[0].innateKey, updated.playerCharacters[1].innateKey);
+  assert(Buffer.from(await Save.build(updated, new Map(), progress)).equals(fixture('v9.0.6 Build 999')));
+  for (const version of ['v9.0.6', 'v9.0.6 Build unknown', 'v9.0.7 Build 999']) {
+    const unsupported = await Save.load(fixture(version), progress);
+    assert(unsupported.editBlockers.length > 0);
+  }
   // Actual 9.0.6 node-set relationships, including current ownership.
   const wise = 'wh2_dlc09_skill_innate_tmb_wise', weapon = 'wh2_main_skill_innate_all_weapon_master';
   const hero = updated.playerCharacters[0];
@@ -46,5 +55,5 @@ const { TwSave: Save, TwLabels: L } = ctx, labels = new Map(), progress = async 
   ctx.TwGameData = original;
   assert.equal(L.catalogInfo().available, true);
   assert.equal(L.nameDiagnostics(labels, m.playerCharacters).unresolved, 0);
-  console.log('PASS: real English keys through synthetic save parser; transferred ownership; missing fields vs translations; catalog failure/recovery; 9.0.6 read-only; byte-preserving exports');
+  console.log('PASS: real English keys through synthetic save parser; transferred ownership; missing fields vs translations; catalog failure/recovery; 9.0.6 verified writes; byte-preserving exports');
 })().catch(e => { console.error(e); process.exitCode = 1; });

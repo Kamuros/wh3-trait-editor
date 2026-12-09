@@ -49,9 +49,9 @@ Inventory additions update instance IDs, counts, lengths and, when needed, the s
 
 ## Compatibility and export feedback
 
-Only `v9.0.5 Build 51143.4399233` is currently enabled for editing, based on two structurally tested modded samples. Other builds or partially parsed saves are read-only. This does not establish in-game or mod/DLC compatibility.
+Writing is enabled for `v9.0.5 Build 51143.4399233` and `v9.0.6 Build <numeric identifier>`. The 9.0.6 path is tested with synthetic raw/compressed saves, including combined trait and inventory exports; it has not been tested with a real 9.0.6 save or in game. The page states this limitation. Unknown patches, missing eligibility data and partially parsed saves remain read-only.
 
-**9.0.6 database installed:** pinned to `ca81f8b34baa6d0ae277197497ec29162ac58b41`. Trait choices now apply database node-set and node restrictions: Tomb King Wise is restricted to Tomb Kings, and Tomb Heralds use the melee-only Weapon Master variant. The temporary blanket exclusion is removed. Save editing remains read-only for 9.0.6 until its save layout/build is validated. See the [database diff and remaining validation](docs/patch-9.0.6.md#verified-906-database-installed).
+**9.0.6 database installed:** pinned to `ca81f8b34baa6d0ae277197497ec29162ac58b41`. Trait choices now apply database node-set and node restrictions: Tomb King Wise is restricted to Tomb Kings, and Tomb Heralds use the melee-only Weapon Master variant. The temporary blanket exclusion is removed. 9.0.6 writing is enabled with database eligibility, structural checks and mandatory export verification. See the [database diff and remaining validation](docs/patch-9.0.6.md#verified-906-database-installed).
 
 The header reports whether the English catalog actually loaded. If it failed, opening a save retries it once; editing stays disabled if eligibility data is unavailable. If names remain unresolved, expand **Name diagnostics**: it distinguishes missing readable name fields from untranslated keys and offers a local JSON report. A translation file cannot fix an unread name record. Reports are not sent automatically.
 
@@ -81,7 +81,7 @@ node tests/inventory.cjs
 node tests/name-status.cjs
 ```
 
-With Playwright and Chromium already installed in a test environment, `node tests/browser-names.cjs` checks automatic English names, catalog failure/retry, missing-name diagnostics and 9.0.6 read-only controls using synthetic saves. No browser dependency is shipped with the editor.
+With Playwright and Chromium already installed in a test environment, `node tests/browser-names.cjs` checks automatic English names, catalog failure/retry, missing-name diagnostics and 9.0.6 verified trait download using synthetic saves. No browser dependency is shipped with the editor.
 
 Tests use synthetic fixtures, including compressed/uncompressed language packs, Unicode, name translation, current faction ownership, transferred characters, reserves and malformed data. The supplied real saves were additionally checked locally. The larger sample passes a combined trait/inventory export with a new string key and full byte verification. See the [inventory investigation and before/after comparison](docs/inventory-format.md). No user save or imported language file is included in the repository; bundled English labels come from the documented public source.
 

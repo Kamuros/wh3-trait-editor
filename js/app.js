@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const Save = window.TwSave, Labels = window.TwLabels;
-  const EDITOR_BUILD = '2026.12.09c';
+  const EDITOR_BUILD = '2026.12.09d';
   const el = id => document.getElementById(id);
   const state = { model: null, fileName: '', fields: null, subtypeOrdinal: null, pools: new Map(), labels: new Map(), edits: new Map(), additions: new Map(), busy: false, exporting: false, downloadUrl: null, progressStage: '' };
   const hasChanges = () => state.edits.size > 0 || state.additions.size > 0;
@@ -24,7 +24,7 @@
       const finish = () => { clearTimeout(timer); script.onload = script.onerror = null; script.remove(); resolve(); };
       const timer = setTimeout(finish, 10000);
       script.onload = script.onerror = finish;
-      script.src = `js/game-data.js?v=20261209c&retry=${Date.now()}`;
+      script.src = `js/game-data.js?v=20261209d&retry=${Date.now()}`;
       document.head.appendChild(script);
     });
     catalogStatus();
@@ -140,9 +140,12 @@
     if (state.model.editBlockers.length) td.textContent = 'Read-only — see version notice';
     else if (ch.unclassified) td.textContent = 'Read-only — character type not verified';
     else if (!ch.innateKey) td.textContent = 'Read-only — no single innate trait to replace';
-    else if (opts.length < 2) td.textContent = 'No alternative found in this save';
+    else if (!opts.some(o => o.key !== ch.innateKey)) td.textContent = 'No alternative found in this save';
     else {
       const select = document.createElement('select'); select.setAttribute('aria-label', `New trait for ${Labels.character(state.labels, ch)}`);
+      if (!opts.some(o => o.key === ch.innateKey)) {
+        const current = document.createElement('option'); current.value = ch.innateKey; current.textContent = trait(ch.innateKey) + ' (current; keep unchanged)'; select.appendChild(current);
+      }
       for (const { key } of opts) {
         const option = document.createElement('option'); option.value = key;
         option.textContent = trait(key) + (Labels.hasTraitLabel(state.labels, key) ? '' : ' [approx.]') + (key === ch.innateKey ? ' (current)' : ''); option.title = key;

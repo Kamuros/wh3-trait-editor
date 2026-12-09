@@ -38,10 +38,19 @@ const root = path.resolve(__dirname, '..');
         assert(!JSON.stringify(report).includes('synthetic.save'));
       }
       if (scenario === 'retry' || scenario === 'failed') assert.equal(catalogRequests, 2);
-      if (scenario === 'failed' || scenario === '9.0.6') {
+      if (scenario === 'failed') {
         assert.match(await page.locator('#compatibility').innerText(), /Read-only/);
         assert(await page.locator('#build').isDisabled()); assert(await page.locator('#add-item').isDisabled());
         for (const select of await page.locator('#rows select').all()) assert(await select.isDisabled());
+      }
+      if (scenario === '9.0.6') {
+        assert.match(await page.locator('#compatibility').innerText(), /writing is enabled/);
+        await page.locator('#rows select').first().selectOption('wh2_main_skill_innate_all_strong');
+        assert(!(await page.locator('#build').isDisabled()));
+        const pending = page.waitForEvent('download'); await page.locator('#build').click();
+        const result = await pending; assert(fs.statSync(await result.path()).size > 0);
+        assert.match(await page.locator('#export-status').innerText(), /Download requested/);
+        assert(await page.locator('#download-again').isVisible());
       }
       if (scenario === 'absent') assert(await page.locator('#language-link').isHidden());
       await page.setViewportSize({ width: 320, height: 800 });
@@ -50,6 +59,6 @@ const root = path.resolve(__dirname, '..');
       assert(requests.every(url => url.startsWith(base))); assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('PASS: browser names, catalog retry/failure, inventory fallback, missing fields vs translations, diagnostic download, 9.0.6 disabled edits, mobile reflow, no storage or external requests');
+    console.log('PASS: browser names, catalog retry/failure, inventory fallback, missing fields vs translations, diagnostic download, 9.0.6 verified download, mobile reflow, no storage or external requests');
   } finally { await browser.close(); await new Promise(r => server.close(r)); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

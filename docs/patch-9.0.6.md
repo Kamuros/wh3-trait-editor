@@ -1,6 +1,6 @@
 # Patch 9.0.6 review — 2026-12-09
 
-**Update:** the 9.0.6 extract subsequently became available and is now installed. See [verified database update](#verified-906-database-installed). Earlier sections below record the investigation before that release; their missing-database and temporary-exclusion statements are superseded.
+**Current status:** 9.0.6 writing is now enabled; see [write support](#906-write-support). The 9.0.6 extract subsequently became available and is now installed. See [verified database update](#verified-906-database-installed). Earlier sections below record the investigation before that release; their missing-database and temporary-exclusion statements are superseded.
 
 ## Inputs and limits
 
@@ -88,3 +88,11 @@ Generated addability facts, faction sets, faction/culture mappings, and regular/
 Code: generator `tools/build-game-data.py`, destination-rule enforcement `patchAllowsTrait` in `js/savefile.js`, version-gated item lists in `js/inventory.js`. UI/export use the same options function. Unknown factions fail closed; unverified campaign/sex-specific options are omitted. This is not a full mod-aware recruitment simulator.
 
 Validation: `tests/name-status.cjs` checks Nagash vs Tomb Kings, the exact Weapon Master replacement, preserved 9.0.5 behavior, unknown factions, automatic names and blocked 9.0.6 writes. All existing parser, localisation, round-trip, inventory and browser-name regression suites pass. No-edit identity and full edited-byte verification remain covered. No new real 9.0.6 save was supplied: **database support is updated, but 9.0.6 save writing remains disabled** pending format/build and in-game validation.
+
+## 9.0.6 write support
+
+Enabled at the user's explicit request for 9.0.6 headers with numeric build identifiers. The UI warns that these builds have not been tested in game; no real 9.0.6 sample is claimed. This supersedes earlier read-only status in this investigation log. Other patches, malformed/missing build identifiers, mismatched container versions, missing database rules and incomplete parsing still block edits.
+
+Regression coverage includes synthetic 9.0.6 trait replacement, raw and compressed combined trait/inventory writes, re-reading and full binary verification, no-edit identity (including after an edit), and browser download feedback. Existing unknown-version tests now use 9.0.7. The Node tests exposed `Buffer.slice()` sharing memory where a typed-array copy was intended; build and verification now explicitly copy bytes with `new Uint8Array(...)`, keeping original buffers unchanged in both Node and browsers.
+
+The trait dropdown now permits replacing an obsolete current trait even if only one eligible alternative exists. Keeping the current value is a no-op, not permission to assign it elsewhere. Database restrictions, legendary/unique protection, string-table availability, inventory counts/IDs, decompression limits and mandatory byte verification remain enforced. Structural and synthetic validation does not establish in-game compatibility.

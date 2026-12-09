@@ -26,7 +26,7 @@ The catalog uses these pinned DB tables:
 
 Only nonunique, nonlegendary, non-MP random drops in the supported equipment categories, banners and followers are addable. The faction must match the item's drop set. Universal drops are included. Mounts, quest-only items, scripted rewards and unsupported categories are omitted. This is a conservative subset, not a complete list of everything a faction can ever obtain. Followers acquired only by scripted conditions are deliberately excluded. Items already owned can still be displayed even when they are not addable.
 
-Eligibility follows vanilla 9.0.6 data. Generated add-item eligibility, faction sets and character classification were compared with the pinned 9.0.5 extract and are unchanged, so the existing supported 9.0.5 build retains its original add list. 9.0.6 additions remain blocked pending save validation. Mods can change these rules; no mod database was supplied. Being in the faction's drop pool does not mean every character can equip an item. New copies go to the faction's unequipped inventory and the game controls equipping.
+Eligibility follows vanilla 9.0.6 data. Generated add-item eligibility, faction sets and character classification were compared with the pinned 9.0.5 extract and are unchanged, so the existing supported 9.0.5 build retains its original add list. 9.0.6 additions are enabled for supported inventory layouts and are byte-verified before download; real 9.0.6/in-game validation remains outstanding. Mods can change these rules; no mod database was supplied. Being in the faction's drop pool does not mean every character can equip an item. New copies go to the faction's unequipped inventory and the game controls equipping.
 
 ## Trait eligibility for 9.0.6
 

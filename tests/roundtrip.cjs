@@ -19,7 +19,7 @@ async function test(bytes) {
 (async()=>{
  for(const signature of [0xabca,0xabcb]) for(let seed=1;seed<=64;seed++)await test(fixture(seed,signature));
  for(const name of ['abca.esf','abcb.esf']) await test(fs.readFileSync(path.join(__dirname,'fixtures',name)));
- const unknown=await Save.load(fixture(1,0xabcb,'v9.0.6 Build 99999'),async()=>{});
+ const unknown=await Save.load(fixture(1,0xabcb,'v9.0.7 Build 99999'),async()=>{});
  assert(unknown.editBlockers.some(s=>s.includes('Read-only')));
  await assert.rejects(()=>Save.build(unknown,new Map([[unknown.characters[0],'wh3_skill_innate_all_strong']]),async()=>{}),/Read-only/);
  assert(Buffer.from(await Save.build(unknown,new Map(),async()=>{})).equals(Buffer.from(unknown.root.buf)));

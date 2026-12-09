@@ -87,13 +87,14 @@
       model.editBlockers.push('Read-only: the bundled English / eligibility catalog did not load. Reload the editor and open the save again.');
     }
     if (meta.some(m => m.gameVersion && m.gameVersion !== model.gameVersion)) model.editBlockers.push('Read-only: container version labels disagree.');
-    if (model.gamePatch === '9.0.6') {
-      model.editBlockers.push('Read-only: 9.0.6 patch notes have been reviewed, but its save layout has not been validated. Names and inventory can be inspected; export is disabled.');
+    if (/^v9\.0\.6\s+Build \d+(?:\.\d+)*(?:\s|$)/.test(model.gameVersion)) {
+      if (global.TwGameData?.version !== '9.0.6' || !global.TwGameData?.traitRules) model.editBlockers.push('Read-only: the 9.0.6 eligibility database is unavailable. Reload the editor.');
+      model.compatibilityNotes.push('9.0.6 writing is enabled with structural checks and byte verification. This build has not been tested in game.');
       model.compatibilityNotes.push('9.0.6 changes Wise eligibility for Nagash heroes and the Weapon Master variant for Tomb Heralds. The bundled 9.0.6 database now supplies English labels and trait eligibility restrictions.');
     } else if (!/^v9\.0\.5\s+Build 51143\.4399233(?:\s|$)/.test(model.gameVersion)) {
-      model.editBlockers.push(`Read-only: ${model.gameVersion || 'unknown game version'}. Only v9.0.5 Build 51143.4399233 has been structurally tested.`);
+      model.editBlockers.push(`Read-only: ${model.gameVersion || 'unknown game version'}. Editing supports v9.0.5 Build 51143.4399233 and v9.0.6 with a numeric Build identifier.`);
     }
-    if (model.gamePatch === '9.0.5') model.compatibilityNotes.push('This save is from 9.0.5. If you now play 9.0.6, load and save it in the game first; the newer patch changes trait eligibility. Editing 9.0.6 saves is not yet validated.');
+    if (model.gamePatch === '9.0.5') model.compatibilityNotes.push('This save is from 9.0.5. If you now play 9.0.6, load and save it in the game first; the newer patch changes trait eligibility.');
     if (model.problems.length || model.segments.some(s => s.scanStats.partialRecords || s.scanStats.malformedRecords || s.scanStats.incompleteCompressed)) {
       model.editBlockers.push('Read-only: some save records could not be fully read. Use a supported save and report Technical details.');
     }
@@ -228,7 +229,7 @@
 
     let buf = seg.buf;
     if (own.length) {
-      buf = seg.buf.slice();
+      buf = new Uint8Array(seg.buf);
       const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
       for (const { ch, key } of own) {
         const newIndex = seg.asciiIndex.get(key);
@@ -278,7 +279,7 @@
     for (let i = 0; i < model.segments.length; i++) {
       const before = model.segments[i], after = check.segments[i];
       if (before.children.length !== after.children.length) { problems.push('Compressed-block count changed.'); continue; }
-      let expectedBytes = before.buf.slice();
+      let expectedBytes = new Uint8Array(before.buf);
       const dv = new DataView(expectedBytes.buffer);
       for (const [ch, key] of edits) if (ch.segment === before) {
         const index = before.asciiIndex.get(key);

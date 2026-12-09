@@ -13,12 +13,12 @@ function fixture(version = 'v9.0.5 Build 51143.4399233', mode = 'resolved') {
     const f = Array.from({ length: 31 }, () => num(0));
     const part = (key, role) => rec('CHARACTER_NAME_ELEMENT', [rec('CAMPAIGN_LOCALISATION', [str(key), str('')]), str(role)]);
     if (mode !== 'absent') f[0] = rec('CHARACTER_NAME', [part(mode === 'unknown' ? 'names_name_999999999999' : 'names_name_2051207878', 'forename'), part('names_name_817148109', 'surname')]);
-    f[3] = str('previous_faction'); f[4] = num(id + 100); f[12] = str('engineer'); f[13] = str('wh3_dlc29_vmp_lahmian_vampire'); f[22] = num(id);
+    f[3] = str('previous_faction'); f[4] = num(id + 100); f[12] = str(id === 3 ? 'general' : 'dignitary'); f[13] = str(id === 3 ? 'wh_main_vmp_master_necromancer' : 'wh3_dlc29_vmp_lahmian_vampire'); f[22] = num(id);
     return rec('CHARACTER_DETAILS', [...f, str(id === 1 ? 'wh2_main_skill_innate_all_cunning' : 'wh2_main_skill_innate_all_strong')]);
   };
-  const roster = [1, 2].map(id => rec('CHARACTER', [num(0), num(id + 100), str('engineer'), num(id)]));
+  const roster = [1, 2].map(id => rec('CHARACTER', [num(0), num(id + 100), str('dignitary'), num(id)]));
   const item = rec('ANCILLARY', [num(1), str('wh_main_anc_talisman_talisman_of_preservation'), rec('DATE', [num(87), num(2), num(0), num(0)]), num(0), num(4)]);
-  const root = rec('ROOT', [rec('SAVE_GAME_HEADER', header), rec('CAMPAIGN_SETUP_LOCAL', [str(faction)]), rec('FACTION', [num(0), str(faction), ...roster, rec('ANCILLARY_POOL', [item])]), detail(1), detail(2)]);
+  const root = rec('ROOT', [rec('SAVE_GAME_HEADER', header), rec('CAMPAIGN_SETUP_LOCAL', [str(faction)]), rec('FACTION', [num(0), str(faction), ...roster, rec('ANCILLARY_POOL', [item])]), detail(1), detail(2), detail(3)]);
   const footer = Buffer.concat([u16(names.length), ...names.flatMap(n => [u16(n.length), Buffer.from(n)]), u32(0), u32(strings.length), ...strings.flatMap((s, i) => [u32(s.length), Buffer.from(s), u32(i)])]);
   return Buffer.concat([u32(0xabcb), u32(0), u32(0), u32(16 + root.length), root, footer]);
 }
