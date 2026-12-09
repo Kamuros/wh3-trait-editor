@@ -49,3 +49,21 @@ Trait donors are collected by subtype at [js/savefile.js:167](../js/savefile.js#
 Passed all six existing Node suites plus `tests/name-status.cjs` and `tests/browser-names.cjs`. These include 128 seeded binary-diff cases, two synthetic golden fixtures, no-edit byte identity, edited-field verification, compressed round trips, inventory insertion verification, and u64/float32/BOM/newline/trailing-byte preservation. The new browser suite covers healthy, transient-failure, permanent-failure, missing-record, unknown-key and 9.0.6 cases; diagnostic download; disabled editing; 320px page reflow; no browser storage or external requests. It is not a complete WCAG audit or an in-game test.
 
 No save writer, compression algorithm, data format or dependency changed. No speed improvement is claimed. Catalog counts are cached per catalog object; healthy loads make no extra catalog request. A failed load retries once with a ten-second timeout. Real-save performance was not remeasured in this workspace. The existing file/memory limits remain unchanged.
+
+## Database/schema follow-up — pool exclusions
+
+Reviewed [RPFM WH3 schema at ddf1dfa](https://github.com/Frodo45127/rpfm-schemas/blob/ddf1dfa043be55aaafecfe7425bf9d0952c531a6/schema_wh3.ron) and these tables in the pinned [9.0.5 dump](https://github.com/Shazbot/WH3-Dump/tree/773b6d85b429c2b4b48e235ec8c3d33b273af5cf/db):
+
+- `character_skill_node_sets_tables`: selects sets by agent subtype, agent type, faction, subculture and campaign.
+- `character_skill_node_set_items_tables`: links sets to nodes, with `mod_disabled`.
+- `character_skill_nodes_tables`: links nodes to skills and adds campaign/faction/subculture restrictions. RPFM documents zero `points_on_creation` as required for background skills to count as innate traits.
+- `character_skills_tables`: identifies background skills, sex restrictions, weighting and influence cost.
+- `character_skill_level_details_tables`: rank and faction/campaign/subculture details.
+
+**Confirmed old database relationships:** subtype `wh3_dlc29_tmb_tomb_herald` has separate sets `wh3_dlc29_skill_node_set_nag_tomb_herald` (Nagash subculture, engineer) and `wh3_dlc29_skill_node_set_tmb_tomb_herald` (Tomb Kings subculture, dignitary). Both old sets contain node `wh2_dlc09_skill_node_set_tmb_tomb_herald_innate_11`, pointing to `wh2_dlc09_skill_innate_tmb_wise`; both also contain the non-melee-only Weapon Master node. These facts demonstrate why subtype alone cannot establish eligibility. A schema describes columns and relationships; it is not the updated game database.
+
+**Implemented conservative 9.0.6 pool update:** `patchAllowsTrait` in `js/savefile.js` filters destination-character choices using the current owning faction's catalog subculture. It excludes the exact Tomb King Wise key for Nagash heroes, not lords or other factions. For Tomb Heralds it excludes both Weapon Master variants pending verified replacement data. The filter is shared by UI options and export validation. Existing traits remain displayed and are never automatically rewritten. Rules apply only to 9.0.6; historical 9.0.5 eligibility is unchanged. Mod-defined factions absent from the vanilla catalog cannot be classified by this rule; the global 9.0.6 read-only guard remains essential.
+
+The Wise exclusion is **confirmed by patch notes**, scoped using **confirmed 9.0.5 database keys**. It is not presented as an observed 9.0.6 table diff. Excluding both Weapon Master variants is an intentional temporary restriction, not a claim that the game removed both. No unverified replacement key is inserted.
+
+Tests cover Nagash heroes, Tomb Kings ownership, lords, older saves and both Weapon Master variants. Name/browser, inventory and binary-diff suites pass. To finish the database update, obtain the current 9.0.6 versions of the five tables above (RPFM TSV exports, including any mod overrides), plus a fresh 9.0.6 save for layout/build validation. Compare set membership, restrictions and node-to-skill links before enabling editing. No full 9.0.6 database or mod compatibility is claimed.

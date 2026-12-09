@@ -18,6 +18,22 @@ const { TwSave: Save, TwLabels: L } = ctx, labels = new Map(), progress = async 
   assert(updated.editBlockers.some(s => s.includes('9.0.6 patch notes')));
   assert.equal(updated.inventory.allowed.length, 0);
   await assert.rejects(() => Save.build(updated, new Map([[updated.playerCharacters[0], updated.playerCharacters[1].innateKey]]), progress), /Read-only/);
+  // Pool eligibility is destination-faction aware, including transferred heroes.
+  const wise = 'wh2_dlc09_skill_innate_tmb_wise', weapon = 'wh2_main_skill_innate_all_weapon_master';
+  const hero = updated.playerCharacters[0], subtype = hero.direct.get(13);
+  const keys = [wise, weapon, weapon + '_melee_only', 'wh2_main_skill_innate_all_cunning'];
+  keys.forEach(k => hero.segment.asciiIndex.set(k, 100));
+  const pool = new Map([[subtype, new Map(keys.map(k => [k, 1]))]]);
+  assert(!Save.optionsFor(hero, pool, 13).some(o => o.key === wise));
+  hero.faction = 'wh2_dlc09_tmb_khemri';
+  assert(Save.optionsFor(hero, pool, 13).some(o => o.key === wise));
+  hero.faction = updated.playerFaction; hero.direct.set(12, 'general');
+  assert(Save.optionsFor(hero, pool, 13).some(o => o.key === wise));
+  hero.direct.set(12, 'engineer'); hero.gamePatch = '9.0.5';
+  assert(Save.optionsFor(hero, pool, 13).some(o => o.key === wise));
+  hero.gamePatch = '9.0.6'; hero.direct.set(13, 'wh3_dlc29_tmb_tomb_herald');
+  pool.set(hero.direct.get(13), pool.get(subtype));
+  assert.deepEqual(Array.from(Save.optionsFor(hero, pool, 13), o => o.key), ['wh2_main_skill_innate_all_cunning']);
   const absent = await Save.load(fixture(undefined, 'absent'), progress);
   assert.equal(L.nameDiagnostics(labels, absent.playerCharacters).withoutNameFields, 2);
   assert.match(L.nameProblem(labels, absent.playerCharacters[0]), /No readable name fields/);

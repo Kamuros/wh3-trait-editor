@@ -80,6 +80,7 @@
     model.playerCharacters = model.factionCharacters.filter(c => !c.protected);
     model.gameVersion = meta.find(m => m.gameVersion)?.gameVersion || '';
     model.gamePatch = /^v(\d+\.\d+\.\d+)(?:\s|$)/.exec(model.gameVersion)?.[1] || '';
+    for (const ch of model.characters) ch.gamePatch = model.gamePatch;
     model.compatibilityNotes = [];
     model.editBlockers = [];
     if (global.TwInventory && (!global.TwGameData?.labels || !global.TwGameData?.regularSubtypes?.length)) {
@@ -178,13 +179,25 @@
   }
 
   /** Traits this character may take: seen on its own subtype and present in its string table. */
+  function patchAllowsTrait(ch, key) {
+    if (ch.gamePatch !== '9.0.6') return true;
+    // Confirmed patch-note exclusion; exact key and subculture from the pinned DB.
+    const subculture = global.TwGameData?.factions?.[ch.faction];
+    if (subculture === 'wh3_dlc29_sc_nag_undead_legions' && ch.direct.get(12) !== 'general' && key === 'wh2_dlc09_skill_innate_tmb_wise') return false;
+    // The notes confirm a variant correction, but not the replacement key.
+    // Do not offer either variant until a 9.0.6 DB extract establishes the mapping.
+    if (ch.direct.get(13) === 'wh3_dlc29_tmb_tomb_herald' &&
+        ['wh2_main_skill_innate_all_weapon_master', 'wh2_main_skill_innate_all_weapon_master_melee_only'].includes(key)) return false;
+    return true;
+  }
+
   function optionsFor(ch, pools, subtypeOrdinal) {
     // The only editable build has a verified subtype field at ordinal 13.
     if (!ch.innateKey || ch.protected || ch.unclassified || subtypeOrdinal !== 13) return [];
     const pool = pools.get(ch.direct.get(subtypeOrdinal));
     if (!pool) return [];
     return [...pool.entries()]
-      .filter(([key]) => ch.segment.asciiIndex.has(key))
+      .filter(([key]) => ch.segment.asciiIndex.has(key) && patchAllowsTrait(ch, key))
       .map(([key, count]) => ({ key, count }))
       .sort((a, b) => a.key.localeCompare(b.key));
   }

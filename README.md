@@ -51,7 +51,7 @@ Inventory additions update instance IDs, counts, lengths and, when needed, the s
 
 Only `v9.0.5 Build 51143.4399233` is currently enabled for editing, based on two structurally tested modded samples. Other builds or partially parsed saves are read-only. This does not establish in-game or mod/DLC compatibility.
 
-**9.0.6:** the December 8 patch notes have been reviewed. Nagash hero Wise eligibility and Tomb Herald Weapon Master variants need updated rules before enabling edits. The bundled data remains 9.0.5; 9.0.6 saves are read-only. See the [patch review, evidence and remaining validation](docs/patch-9.0.6.md).
+**9.0.6:** the December 8 patch notes have been reviewed. The 9.0.6 choice filter excludes Tomb King Wise for Nagash heroes and temporarily excludes both Tomb Herald Weapon Master variants pending a verified replacement mapping. Full database and save validation are still required before enabling edits. The bundled data remains 9.0.5; 9.0.6 saves are read-only. See the [patch review, evidence and remaining validation](docs/patch-9.0.6.md).
 
 The header reports whether the English catalog actually loaded. If it failed, opening a save retries it once; editing stays disabled if eligibility data is unavailable. If names remain unresolved, expand **Name diagnostics**: it distinguishes missing readable name fields from untranslated keys and offers a local JSON report. A translation file cannot fix an unread name record. Reports are not sent automatically.
 
