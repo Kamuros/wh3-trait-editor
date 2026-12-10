@@ -21,7 +21,7 @@ function fixture(next=255,count=1,includesCount=false,version='v9.0.5 Build 5114
  const body=rec('ROOT',[rec('SAVE_GAME_HEADER',header),rec('CAMPAIGN_SETUP_LOCAL',[str(faction)]),rec('CAMPAIGN_COMMAND_QUEUE_INDEX_TABLES',counters),rec('CAMPAIGN_CALENDAR',[date()]),rec('WORLD',[
   rec('FACTION',[num(0),str(faction),rec('ANCILLARY_POOL',[arr('ANCILLARIES',Array.from({length:count},(_,i)=>item(next-1-i,existing)))]),...roster]),
   rec('FACTION',[num(0),str('wh3_main_ksl_the_ice_court'),rec('ANCILLARY_POOL',[arr('ANCILLARIES',[item(1,existing)])])]),
-  detail(1,'wh3_dlc29_nag_nagash','wh3_skill_innate_test_unique'),detail(2,regularType,version.startsWith('v9.0.6 ')?'wh2_main_skill_innate_all_cunning':'wh3_skill_innate_all_cunning'),detail(3,regularType,version.startsWith('v9.0.6 ')?'wh2_main_skill_innate_all_intelligent':'wh3_skill_innate_all_strong'),
+  detail(1,'wh3_dlc29_nag_nagash','wh3_skill_innate_test_unique'),detail(2,regularType,version.startsWith('v9.0.6 ')?'wh2_main_skill_innate_all_cunning':'wh2_main_skill_innate_all_cunning'),detail(3,regularType,version.startsWith('v9.0.6 ')?'wh2_main_skill_innate_all_intelligent':'wh2_main_skill_innate_all_intelligent'),
   rec('OPAQUE',[Buffer.from('09ffffffffffffffff0affffffff','hex')])])]);
  const footer=Buffer.concat([u16(names.length),...names.flatMap(n=>[u16(n.length),Buffer.from(n)]),u32(0),u32(strings.length),...strings.flatMap((s,i)=>[u32(s.length),Buffer.from(s),u32(i)])]);
  return Buffer.concat([u32(0xabcb),u32(0),u32(0),u32(16+body.length),body,footer,Buffer.from([0xef,0xbb,0xbf,13,10,0,255])]);
@@ -44,7 +44,7 @@ async function wrap(raw){
   assert.equal(Save.optionsFor(m.protectedCharacters[0],Save.buildPools(m.characters,13),13).length,0);
   await assert.rejects(()=>Save.build(m,new Map([[m.protectedCharacters[0],'wh3_skill_innate_test_unique']]),async()=>{}),/Legendary/);
   assert(Buffer.from(await Save.build(m,new Map(),async()=>{})).equals(bytes));
-  const edits=new Map([[m.playerCharacters[0],'wh3_skill_innate_all_strong']]);
+  const edits=new Map([[m.playerCharacters[0],'wh2_main_skill_innate_all_intelligent']]);
   const output=await Save.build(m,edits,async()=>{},additions);assert.equal((await Save.verify(output,m,edits,async()=>{},additions)).length,0);
   const reread=await Save.load(output,async()=>{});assert.equal(reread.inventory.pool.items.length,132);assert.equal(reread.inventory.counter.value,next+5);
   assert.equal(reread.inventory.pool.segment.ascii.size,m.inventory.pool.segment.ascii.size+1);
@@ -62,7 +62,7 @@ async function wrap(raw){
  const wrongFaction=Object.keys(Data.items).find(k=>Data.items[k].pool==='anc_set_exclusive_high_elves');assert(wrongFaction);invalid.push(wrongFaction);
  for(const key of invalid)await assert.rejects(()=>Save.build(m,new Map(),async()=>{},new Map([[key,1]])),/drop pool/);
  const modded=await Save.load(fixture(255,1,false,'v9.0.5 Build 51143.4399233','unknown_mod_character'),async()=>{});
- assert(modded.playerCharacters.every(c=>c.unclassified));await assert.rejects(()=>Save.build(modded,new Map([[modded.playerCharacters[0],'wh3_skill_innate_all_strong']]),async()=>{}),/unverified/);
+ assert(modded.playerCharacters.every(c=>c.unclassified));await assert.rejects(()=>Save.build(modded,new Map([[modded.playerCharacters[0],'wh2_main_skill_innate_all_intelligent']]),async()=>{}),/unverified/);
  const unknown=await Save.load(fixture(255,1,false,'v9.0.7 Build 999'),async()=>{});await assert.rejects(()=>Save.build(unknown,new Map(),async()=>{},additions),/Read-only/);
  // 9.0.6 inventory writes, both raw and compressed; counter, counts and unrelated bytes verified.
  for(const compressed of [false,true]){

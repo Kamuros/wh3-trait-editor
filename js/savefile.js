@@ -83,9 +83,11 @@
     for (const ch of model.characters) ch.gamePatch = model.gamePatch;
     model.compatibilityNotes = [];
     model.editBlockers = [];
-    if (global.TwInventory && (!global.TwGameData?.labels || !global.TwGameData?.regularSubtypes?.length)) {
+    if (!global.TwGameData?.labels || !global.TwGameData?.regularSubtypes?.length ||
+        !(model.gamePatch === '9.0.5' ? global.TwGameData?.traitRules905 : global.TwGameData?.traitRules)) {
       model.editBlockers.push('Read-only: the bundled English / eligibility catalog did not load. Reload the editor and open the save again.');
     }
+    if (new Set(meta.map(m => m.localFaction).filter(Boolean)).size > 1) model.editBlockers.push('Read-only: local player faction records disagree.');
     if (meta.some(m => m.gameVersion && m.gameVersion !== model.gameVersion)) model.editBlockers.push('Read-only: container version labels disagree.');
     if (/^v9\.0\.6\s+Build \d+(?:\.\d+)*(?:\s|$)/.test(model.gameVersion)) {
       if (global.TwGameData?.version !== '9.0.6' || !global.TwGameData?.traitRules) model.editBlockers.push('Read-only: the 9.0.6 eligibility database is unavailable. Reload the editor.');
@@ -137,6 +139,13 @@
       if (n > most) { most = n; typeOrdinal = s.ordinal; }
     }
 
+    // Hero-only rosters have no "general" value. Confirm the known layout using
+    // catalog subtype/agent pairs rather than requiring a lord as a heuristic.
+    if (typeOrdinal === null && characters.length && characters.every(ch => {
+      const subtype = ch.direct.get(13), agent = ch.direct.get(12), data = global.TwGameData;
+      return [...(data?.traitRules?.[subtype] || []), ...(data?.traitRules905?.[subtype] || [])].some(rule => rule[1] === agent);
+    })) typeOrdinal = 12;
+
     const candidates = [...stats.values()]
       .filter((s) => s.ordinal !== typeOrdinal && ![...s.values.keys()].some((v) => Esf.CONFIG.innatePattern.test(v)))
       .sort((a, b) => a.ordinal - b.ordinal)
@@ -181,17 +190,18 @@
 
   /** Traits this character may take: seen on its own subtype and present in its string table. */
   function patchAllowsTrait(ch, key) {
-    if (ch.gamePatch !== '9.0.6') return true;
+    if (!['9.0.5', '9.0.6'].includes(ch.gamePatch)) return false;
     const data = global.TwGameData, subculture = data?.factions?.[ch.faction];
     if (data?.version !== '9.0.6' || !subculture) return false;
-    return (data.traitRules?.[ch.direct.get(13)] || []).some(([skill, agent, faction, culture, nodeFaction, nodeCulture]) =>
+    const rules = ch.gamePatch === '9.0.5' ? data.traitRules905 : data.traitRules;
+    return (rules?.[ch.direct.get(13)] || []).some(([skill, agent, faction, culture, nodeFaction, nodeCulture]) =>
       skill === key && (!agent || agent === ch.direct.get(12)) &&
       (!faction || faction === ch.faction) && (!culture || culture === subculture) &&
       (!nodeFaction || nodeFaction === ch.faction) && (!nodeCulture || nodeCulture === subculture));
   }
 
   function optionsFor(ch, pools, subtypeOrdinal) {
-    // The only editable build has a verified subtype field at ordinal 13.
+    // Supported layouts use subtype field 13; alternative grouping cannot permit edits.
     if (!ch.innateKey || ch.protected || ch.unclassified || subtypeOrdinal !== 13) return [];
     const pool = pools.get(ch.direct.get(subtypeOrdinal));
     if (!pool) return [];
@@ -259,6 +269,7 @@
       if (!model.characters.includes(ch) || !ch.innateKey) throw new Error('Unknown or ambiguous character.');
       if (ch.protected) throw new Error('Legendary and unique characters cannot be edited.');
       if (ch.unclassified) throw new Error('This character type is unverified and cannot be edited.');
+      if (!model.playerFaction || ch.faction !== model.playerFaction || ch.internalCommander || !model.playerCharacters.includes(ch)) throw new Error('Character is not an editable member of the player faction.');
       if (!optionsFor(ch, allowedPools, 13).some(option => option.key === key)) throw new Error('Trait is not observed for this character subtype.');
       if (!editsBySegment.has(ch.segment)) editsBySegment.set(ch.segment, []);
       editsBySegment.get(ch.segment).push({ ch, key });

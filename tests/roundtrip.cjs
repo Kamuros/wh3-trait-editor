@@ -1,14 +1,18 @@
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), assert = require('node:assert/strict');
 const { fixture } = require('./fixtures/synthetic.cjs');
 const ctx = vm.createContext({window:{},TextDecoder});
-for (const name of ['lzma','esf','savefile']) vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8'),ctx);
+for (const name of ['game-data','lzma','esf','savefile']) vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8'),ctx);
 const Save=ctx.window.TwSave;
 async function test(bytes) {
  const model=await Save.load(Uint8Array.from(bytes),async()=>{});
  assert.equal(model.editBlockers.length,0);
  assert(Buffer.from(await Save.build(model,new Map(),async()=>{})).equals(bytes));
  assert.equal((await Save.verify(bytes,model,new Map(),async()=>{})).length,0);
- const ch=model.characters[0],key='wh3_skill_innate_all_strong',edits=new Map([[ch,key]]);
+ if (!model.playerFaction) {
+  await assert.rejects(()=>Save.build(model,new Map([[model.characters[0],'wh2_main_skill_innate_all_intelligent']]),async()=>{}),/unverified|player faction/);
+  return; // Historical golden files without faction metadata remain readable, never editable.
+ }
+ const ch=model.characters[0],key='wh2_main_skill_innate_all_intelligent',edits=new Map([[ch,key]]);
  const output=await Save.build(model,edits,async()=>{});
  const allowed=new Set(ch.offsets.flatMap(o=>[o,o+1,o+2,o+3]));let changed=0;
  for(let i=0;i<bytes.length;i++)if(bytes[i]!==output[i]){assert(allowed.has(i));changed++;}
@@ -21,7 +25,7 @@ async function test(bytes) {
  for(const name of ['abca.esf','abcb.esf']) await test(fs.readFileSync(path.join(__dirname,'fixtures',name)));
  const unknown=await Save.load(fixture(1,0xabcb,'v9.0.7 Build 99999'),async()=>{});
  assert(unknown.editBlockers.some(s=>s.includes('Read-only')));
- await assert.rejects(()=>Save.build(unknown,new Map([[unknown.characters[0],'wh3_skill_innate_all_strong']]),async()=>{}),/Read-only/);
+ await assert.rejects(()=>Save.build(unknown,new Map([[unknown.characters[0],'wh2_main_skill_innate_all_intelligent']]),async()=>{}),/Read-only/);
  assert(Buffer.from(await Save.build(unknown,new Map(),async()=>{})).equals(Buffer.from(unknown.root.buf)));
  const unsafe=fixture();unsafe.fill(0xff,20,28);
  await assert.rejects(()=>Save.load(unsafe,async()=>{}),/integer range|oversized|recognised/);
@@ -31,7 +35,7 @@ async function test(bytes) {
  const partial=fixture(); const opaque=partial.indexOf(Buffer.from('09ffffffffffffffff','hex')); assert(opaque>0); partial[opaque]=0x11;
  const incomplete=await Save.load(Uint8Array.from(partial),async()=>{});
  assert(incomplete.editBlockers.some(s=>s.includes('fully read')));
- await assert.rejects(()=>Save.build(incomplete,new Map([[incomplete.characters[0],'wh3_skill_innate_all_strong']]),async()=>{}),/Read-only/);
+ await assert.rejects(()=>Save.build(incomplete,new Map([[incomplete.characters[0],'wh2_main_skill_innate_all_intelligent']]),async()=>{}),/Read-only/);
  const raw=Uint8Array.from({length:1024},(_,i)=>i%251), props=Uint8Array.from([93,0,0,4,0]);
  const packed=await ctx.window.TwLzma.encode(raw,props);
  assert(Buffer.from(await ctx.window.TwLzma.decode(packed,props,raw.length)).equals(Buffer.from(raw)));

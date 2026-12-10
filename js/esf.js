@@ -83,13 +83,16 @@
       for (let i = 0; i < utf16Count; i++) {
         const len = readStringLength(p) * 2; p += stringLengthBytes;
         const text = utf16le.decode(buf.subarray(p, p + len)); p += len;
-        utf16.set(dv.getUint32(p, true), text); p += 4;
+        const index = dv.getUint32(p, true); p += 4;
+        if (utf16.has(index)) throw new Error('Duplicate Unicode string index.');
+        utf16.set(index, text);
       }
       asciiCountPos = p; asciiCount = dv.getUint32(p, true); p += 4;
       for (let i = 0; i < asciiCount; i++) {
         const len = readStringLength(p); p += stringLengthBytes;
         const text = latin1.decode(buf.subarray(p, p + len)); p += len;
         const index = dv.getUint32(p, true); p += 4;
+        if (ascii.has(index)) throw new Error('Duplicate ASCII string index.');
         ascii.set(index, text);
         if (!asciiIndex.has(text)) asciiIndex.set(text, index);
       }

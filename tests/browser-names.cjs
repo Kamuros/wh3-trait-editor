@@ -43,6 +43,13 @@ const root = path.resolve(__dirname, '..');
         assert(await page.locator('#build').isDisabled()); assert(await page.locator('#add-item').isDisabled());
         for (const select of await page.locator('#rows select').all()) assert(await select.isDisabled());
       }
+      if (scenario === 'normal') {
+        await page.locator('#language-panel summary').click();
+        await page.locator('#language').setInputFiles({name:'untrusted.tsv',mimeType:'text/tab-separated-values',buffer:Buffer.from('names_name_2051207878\t<img src=x onerror="window.injected=true">\n')});
+        await page.waitForFunction(() => document.getElementById('language-status').className === 'ok');
+        assert.match(await page.locator('#rows').innerText(), /<img src=x/);
+        assert.equal(await page.locator('#rows img').count(), 0); assert.equal(await page.evaluate(() => window.injected), undefined);
+      }
       if (scenario === '9.0.6') {
         assert.match(await page.locator('#compatibility').innerText(), /writing is enabled/);
         await page.locator('#rows select').first().selectOption('wh2_main_skill_innate_all_strong');

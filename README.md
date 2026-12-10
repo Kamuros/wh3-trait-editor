@@ -19,7 +19,7 @@ Windows saves are normally under `%APPDATA%\The Creative Assembly\Warhammer3\sav
 
 The default view excludes other factions, internal colonel records, and reserve/inactive records. Use **Include reserve / inactive records** to see additional records assigned to your faction. These may include recruitment candidates; their exact status is not inferred.
 
-Alternatives are innate traits observed on the same character subtype elsewhere in the save. This provides more options than restricting the pool to your own roster, but is not a complete database or proof of every game eligibility rule. Only your faction’s characters can be selected for editing in the interface.
+Alternatives are innate traits observed on the same character subtype elsewhere in the save. This provides more options than restricting the pool to your own roster, but is not a complete database or proof of every game eligibility rule. Both the interface and export API restrict edits to your faction. Version-matched database restrictions apply to both 9.0.5 and 9.0.6; an observed donor alone cannot authorize a trait.
 
 ## Actual in-game names
 
@@ -33,7 +33,7 @@ Supported inputs:
 - Exported `.loc` language tables (version 1).
 - RPFM localisation TSV exports with key and text in the first two columns.
 
-You can select multiple files. Later imported entries override earlier ones, allowing mod translations. The importer reads pack indexes and language entries rather than loading unrelated pack contents. Language tables are limited to 128 MB each. Encrypted or extended pack headers are rejected with an explanation; export their localisation tables instead.
+You can select multiple files. Later imported entries override earlier ones, allowing mod translations. The importer reads pack indexes and language entries rather than loading unrelated pack contents. Language tables and the combined expanded language content of each pack are limited to 128 MiB. Zstandard windows are checked before allocation. Encrypted or extended pack headers are rejected with an explanation; export their localisation tables instead.
 
 Load the base game language pack first, then relevant mod language files so mod entries take priority. The editor reports how many listed names still need matching data. A successful file import does not mean it contains every name.
 
@@ -79,6 +79,7 @@ node tests/roundtrip.cjs
 node tests/compressed-roundtrip.cjs
 node tests/inventory.cjs
 node tests/name-status.cjs
+node tests/eligibility-security.cjs
 ```
 
 With Playwright and Chromium already installed in a test environment, `node tests/browser-names.cjs` checks automatic English names, catalog failure/retry, missing-name diagnostics and 9.0.6 verified trait download using synthetic saves. No browser dependency is shipped with the editor.
@@ -96,3 +97,5 @@ In **Settings → Pages**, choose **Deploy from a branch**, branch **main**, fol
 MIT; see [LICENSE](LICENSE). The bundled Zstandard decoder has its own [MIT notice](js/vendor/fzstd-LICENSE.txt); see [third-party dependencies](THIRD_PARTY.md).
 
 Unofficial fan tool, unaffiliated with Creative Assembly or Games Workshop.
+
+The [2026-12-10 code, security and eligibility audit](docs/audit-2026-12-10.md) records fixed issues, source evidence and remaining limits.

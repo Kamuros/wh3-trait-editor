@@ -50,6 +50,15 @@ function pack(compressed) {
  assert.equal(L.needsNameData(new Map(), { nameParts: [{ text: 'Renamed Hero' }] }), false);
  assert.equal(L.needsNameData(new Map(), { nameParts: [] }), true);
  await assert.rejects(() => L.readFile(file(pack(false).subarray(0,40), 'bad.pack')));
+ const oversizedWindow = pack(true), magic = oversizedWindow.indexOf(Buffer.from([0x28,0xb5,0x2f,0xfd]));
+ oversizedWindow[magic+4] = 0; oversizedWindow[magic+5] = 160;
+ await assert.rejects(() => L.readFile(file(oversizedWindow, 'huge-window.pack')), /window or content/);
+ const firstFrame = pack(true), secondFrame = Buffer.from([0x28,0xb5,0x2f,0xfd,0,160]);
+ const concatenated = Buffer.concat([firstFrame, secondFrame]), entry = 28 + concatenated.readUInt32LE(12);
+ concatenated.writeUInt32LE(concatenated.readUInt32LE(entry) + secondFrame.length, entry);
+ await assert.rejects(() => L.readFile(file(concatenated, 'second-huge-frame.pack')), /window or content/);
+
+
  assert.throws(() => L.parseLoc(loc.subarray(0,loc.length-2)), /truncated/);
  console.log('PASS: compressed/uncompressed packs, dependency indexes, LOC/TSV, Unicode, labels, custom names, and malformed input');
 })().catch(e => { console.error(e); process.exitCode = 1; });

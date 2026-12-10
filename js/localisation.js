@@ -3,6 +3,42 @@
   'use strict';
   const utf16 = new TextDecoder('utf-16le'), utf8 = new TextDecoder();
   const MAX_BYTES = 128 * 1024 * 1024;
+  // Check every frame before the decoder allocates its history window. An entry's
+  // declared output length alone does not bound Zstandard's window allocation.
+  function checkZstdFrames(bytes) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let p = 0, frames = 0;
+    const need = n => { if (p + n > bytes.length) throw new Error('Truncated Zstandard frame.'); };
+    while (p < bytes.length) {
+      need(5);
+      if (dv.getUint32(p, true) !== 0xfd2fb528) throw new Error('Unsupported language compression frame.');
+      p += 4; const descriptor = bytes[p++], single = Boolean(descriptor & 32);
+      if (descriptor & 8) throw new Error('Invalid Zstandard frame descriptor.');
+      let windowSize = 0;
+      if (!single) {
+        need(1); const w = bytes[p++], base = 2 ** (10 + (w >> 3));
+        windowSize = base + base / 8 * (w & 7);
+      }
+      const dict = [0, 1, 2, 4][descriptor & 3], sizeFlag = descriptor >> 6;
+      const sizeBytes = sizeFlag ? 2 ** sizeFlag : (single ? 1 : 0);
+      need(dict + sizeBytes); p += dict;
+      let contentSize = 0;
+      for (let i = 0; i < sizeBytes; i++) contentSize += bytes[p++] * 256 ** i;
+      if (sizeFlag === 1) contentSize += 256;
+      if (single) windowSize = contentSize;
+      if (windowSize > MAX_BYTES || contentSize > MAX_BYTES) throw new Error('Zstandard window or content exceeds the 128 MB import limit.');
+      let last = false;
+      do {
+        need(3); const block = bytes[p] | bytes[p + 1] << 8 | bytes[p + 2] << 16; p += 3;
+        last = Boolean(block & 1); const type = (block >> 1) & 3, size = block >>> 3;
+        if (type === 3 || size > 131072) throw new Error('Invalid Zstandard block.');
+        const payload = type === 1 ? 1 : size; need(payload); p += payload;
+      } while (!last);
+      if (descriptor & 4) { need(4); p += 4; }
+      frames++;
+    }
+    if (!frames) throw new Error('Missing Zstandard frame.');
+  }
   function parseLoc(bytes) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     if (bytes.length < 14 || dv.getUint16(0, true) !== 0xfeff || utf8.decode(bytes.subarray(2, 5)) !== 'LOC' || bytes[5] !== 0 || dv.getUint32(6, true) !== 1) throw new Error('Unsupported language-table header.');
@@ -24,6 +60,7 @@
   }
   async function readFile(file) {
     const table = new Map();
+    let expandedTotal = 0;
     const merge = rows => { for (const [key, value] of rows) table.set(key, value); };
     if (/\.pack$/i.test(file.name)) {
       const head = new Uint8Array(await file.slice(0, 28).arrayBuffer());
@@ -46,10 +83,14 @@
         if (/\.loc$/i.test(name)) {
           if (length > MAX_BYTES) throw new Error('Language table exceeds the 128 MB import limit.');
           let bytes = new Uint8Array(await file.slice(dataPos, dataPos + length).arrayBuffer());
+          const expanded = compressed && bytes.length >= 4 ? new DataView(bytes.buffer).getUint32(0, true) : bytes.length;
+          expandedTotal += expanded;
+          if (expandedTotal > MAX_BYTES) throw new Error('Combined language tables exceed the 128 MB import limit.');
           if (compressed) {
             if (bytes.length < 8) throw new Error('Truncated compressed language table.');
             const expected = new DataView(bytes.buffer).getUint32(0, true);
             if (expected > MAX_BYTES) throw new Error('Expanded language table exceeds the 128 MB import limit.');
+            checkZstdFrames(bytes.subarray(4));
             // WH3 pack entries store u32 output length followed by a Zstandard frame.
             const parts = []; let total = 0;
             const decoder = new global.fzstd.Decompress((chunk) => {
@@ -82,12 +123,14 @@
     if (!table.size) throw new Error('No language entries found. Select a local_*.pack, .loc, or exported localisation .tsv file.');
     return table;
   }
-  function resolve(table, key, seen = new Set()) {
+  function resolve(table, key, seen = new Set(), budget = { remaining: 128 }) {
+    if (--budget.remaining < 0) return '';
     const value = table.get(key) || global.TwGameData?.labels[key];
-    if (!key || typeof value !== 'string' || !value || seen.has(key) || seen.size > 8) return '';
+    if (!key || typeof value !== 'string' || !value || value.length > 8192 || seen.has(key) || seen.size > 8) return '';
     seen.add(key);
-    return value.replace(/\{\{tr:([^}]+)\}\}/g, (_, target) => resolve(table, target, new Set(seen)))
+    const result = value.replace(/\{\{tr:([^}]+)\}\}/g, (_, target) => resolve(table, target, new Set(seen), budget))
       .replace(/\[\[.*?\]\]/g, '').trim();
+    return budget.remaining >= 0 && result.length <= 8192 ? result : '';
   }
   function title(text) { return text.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
   // Exact key/English label reported by the user; imported localisation wins.

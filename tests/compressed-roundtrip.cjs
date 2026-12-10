@@ -1,7 +1,7 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const { fixture } = require('./fixtures/synthetic.cjs');
 const ctx = vm.createContext({ window: {}, TextDecoder });
-for (const name of ['lzma', 'esf', 'savefile']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', name + '.js'), 'utf8'), ctx);
+for (const name of ['game-data','lzma', 'esf', 'savefile']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', name + '.js'), 'utf8'), ctx);
 const { TwLzma: Lzma, TwSave: Save } = ctx.window;
 const u16 = n => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
 const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
@@ -21,7 +21,7 @@ async function wrap(raw) {
  const model = await Save.load(bytes, async () => {});
  assert.equal(model.segments.length, 2);
  assert(Buffer.from(await Save.build(model, new Map(), async () => {})).equals(Buffer.from(bytes)));
- const edits = new Map([[model.characters[0], 'wh3_skill_innate_all_strong']]);
+ const edits = new Map([[model.characters[0], 'wh2_main_skill_innate_all_intelligent']]);
  const output = await Save.build(model, edits, async () => {});
  assert.equal((await Save.verify(output, model, edits, async () => {})).length, 0);
  const parsed = await Save.load(output, async () => {});
