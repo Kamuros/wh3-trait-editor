@@ -1,6 +1,6 @@
 /* Same parser and verified writer as the UI; each task owns disposable memory. */
 self.window = self;
-importScripts('game-data.js?v=110','localisation.js?v=110','lzma.js?v=110','esf.js?v=110','inventory.js?v=110','savefile.js?v=110');
+importScripts('game-data.js?v=112','localisation.js?v=112','lzma.js?v=112','esf.js?v=112','inventory.js?v=112','savefile.js?v=112');
 self.onmessage = async ({data}) => {
   const progress = async (...args) => self.postMessage({progress:args});
   try {

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const Save = window.TwSave, Labels = window.TwLabels;
-  const EDITOR_BUILD = '1.1.1';
+  const EDITOR_BUILD = '1.1.2';
   const el = id => document.getElementById(id);
   const state = { model: null, fileName: '', fields: null, subtypeOrdinal: null, pools: new Map(), labels: new Map(), edits: new Map(), additions: new Map(), busy: false, exporting: false, downloadUrl: null, progressStage: '' };
   let history = [], future = [], activeJob = null;
@@ -19,7 +19,7 @@
   }
   function runJob(action, payload) {
     return new Promise((resolve,reject) => {
-      const worker = new Worker('js/worker.js?v=110');
+      const worker = new Worker('js/worker.js?v=112');
       const finish = () => { worker.terminate(); activeJob = null; el('cancel-job').hidden = true; };
       activeJob = { cancel: () => { finish(); reject(new Error(action === 'load' ? 'Cancelled opening this save. Your original file is unchanged.' : 'Cancelled. Your original save and pending edits are unchanged.')); } };
       el('cancel-job').hidden = false;
@@ -53,7 +53,7 @@
       const finish = () => { clearTimeout(timer); script.onload = script.onerror = null; script.remove(); resolve(); };
       const timer = setTimeout(finish, 10000);
       script.onload = script.onerror = finish;
-      script.src = `js/game-data.js?v=110&retry=${Date.now()}`;
+      script.src = `js/game-data.js?v=112&retry=${Date.now()}`;
       document.head.appendChild(script);
     });
     catalogStatus();

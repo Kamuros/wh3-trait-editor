@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 — 2026-12-11
+
+- Fix campaigns incorrectly opening read-only with zero characters after exceeding the newly introduced 16-million-node cap. Parser work is now bounded by actual encoded data size and the existing expansion ceiling.
+- Add a compressed campaign regression with over 16 million compact nodes, including no-edit byte identity and verified trait export through browser workers.
+- Refresh both worker and page asset versions together; retain incomplete-parse, byte-size, depth, faction and export verification safeguards.
+
 ## 1.1.1 — 2026-12-11
 
 - Fix narrow-screen overflow of save paths and form controls found by GitHub CI.

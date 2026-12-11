@@ -171,6 +171,10 @@
    */
   function scan(seg) {
     const { buf, dv, names, ascii, utf16 } = seg;
+    // Every visited node consumes at least one distinct byte in the record body.
+    // Compact primitives can legitimately exceed 16 million nodes in a campaign.
+    // Bound work by encoded bytes and the existing 256 MiB expansion ceiling.
+    const nodeBudget = Math.min(seg.footerOffset - HEADER_SIZE, 256 * 1024 * 1024);
     let nodeCount = 0;
     const kindOfName = names.map(nameKind);
     const innate = new Set();
@@ -388,7 +392,7 @@
     function walkBody(start, end) {
       let pos = start, ordinal = 0;
       while (pos < end) {
-        if (++nodeCount > 16000000) throw new Error('Save exceeds the supported node budget.');
+        if (++nodeCount > nodeBudget) throw new Error('Save parsing exceeded its encoded-data budget.');
         const recordStart = pos;
         const type = buf[pos++];
         if (type & 0x80) {

@@ -1,7 +1,7 @@
 // Original synthetic data only. No bytes or names copied from a user's save.
 const u16 = n => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
 const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
-function fixture(seed = 1, signature = 0xabcb, version = 'v9.0.5 Build 51143.4399233') {
+function fixture(seed = 1, signature = 0xabcb, version = 'v9.0.5 Build 51143.4399233', extraNodes = 0) {
  const names = [], strings = [], wide = ['\uFEFFName\r\nSecond\nThird'];
  let random = seed >>> 0;
  const rng = () => (random = (Math.imul(random, 1664525) + 1013904223) >>> 0);
@@ -11,6 +11,7 @@ function fixture(seed = 1, signature = 0xabcb, version = 'v9.0.5 Build 51143.439
  const header = Array.from({length:15}, () => Buffer.from([20])); header[14] = str(version);
  const keyA = 'wh2_main_skill_innate_all_cunning', keyB = 'wh2_main_skill_innate_all_intelligent';
  const opaque = Buffer.concat([
+  Buffer.alloc(extraNodes, 0x12), // valid compact zero-payload nodes for large-campaign regression
   Buffer.from([9]), Buffer.from('ffffffffffffffff','hex'), // u64 > 2^53
   Buffer.from([10]), Buffer.from('cdcccc3d','hex'), Buffer.from([10]), Buffer.from('4523c17f','hex'), Buffer.from([10]), Buffer.from('00000080','hex'),
   Buffer.from([10]), u32(rng()), // arbitrary float32 bits, including NaNs for some seeds
