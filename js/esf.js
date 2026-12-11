@@ -70,26 +70,27 @@
 
     // Record-name lengths remain u16 in both formats; value strings use u32 in ABCB.
     const stringLengthBytes = signature === SIGNATURE_ABCB ? 4 : 2;
-    const readStringLength = (pos) => stringLengthBytes === 4 ? dv.getUint32(pos, true) : dv.getUint16(pos, true);
+    const readStringLength = (pos) => { need(pos, stringLengthBytes); return stringLengthBytes === 4 ? dv.getUint32(pos, true) : dv.getUint16(pos, true); };
     const names = [], utf16 = new Map(), ascii = new Map(), asciiIndex = new Map();
+    const need = (pos,n) => { if (!Number.isSafeInteger(n) || n < 0 || pos < 0 || n > buf.length - pos) throw new Error('string tables are truncated or oversized'); };
     let p = footerOffset, asciiCountPos = 0, asciiCount = 0;
     try {
-      const nameCount = dv.getUint16(p, true); p += 2;
+      need(p,2); const nameCount = dv.getUint16(p, true); p += 2; need(p,nameCount*2);
       for (let i = 0; i < nameCount; i++) {
-        const len = dv.getUint16(p, true); p += 2;
+        need(p,2); const len = dv.getUint16(p, true); p += 2; need(p,len);
         names.push(latin1.decode(buf.subarray(p, p + len))); p += len;
       }
-      const utf16Count = dv.getUint32(p, true); p += 4;
+      need(p,4); const utf16Count = dv.getUint32(p, true); p += 4; need(p,utf16Count*(stringLengthBytes+4));
       for (let i = 0; i < utf16Count; i++) {
-        const len = readStringLength(p) * 2; p += stringLengthBytes;
+        const len = readStringLength(p) * 2; p += stringLengthBytes; need(p,len+4);
         const text = utf16le.decode(buf.subarray(p, p + len)); p += len;
         const index = dv.getUint32(p, true); p += 4;
         if (utf16.has(index)) throw new Error('Duplicate Unicode string index.');
         utf16.set(index, text);
       }
-      asciiCountPos = p; asciiCount = dv.getUint32(p, true); p += 4;
+      need(p,4); asciiCountPos = p; asciiCount = dv.getUint32(p, true); p += 4; need(p,asciiCount*(stringLengthBytes+4));
       for (let i = 0; i < asciiCount; i++) {
-        const len = readStringLength(p); p += stringLengthBytes;
+        const len = readStringLength(p); p += stringLengthBytes; need(p,len+4);
         const text = latin1.decode(buf.subarray(p, p + len)); p += len;
         const index = dv.getUint32(p, true); p += 4;
         if (ascii.has(index)) throw new Error('Duplicate ASCII string index.');
@@ -170,6 +171,7 @@
    */
   function scan(seg) {
     const { buf, dv, names, ascii, utf16 } = seg;
+    let nodeCount = 0;
     const kindOfName = names.map(nameKind);
     const innate = new Set();
     const background = new Set(global.TwGameData?.backgroundSkills || []);
@@ -386,6 +388,7 @@
     function walkBody(start, end) {
       let pos = start, ordinal = 0;
       while (pos < end) {
+        if (++nodeCount > 16000000) throw new Error('Save exceeds the supported node budget.');
         const recordStart = pos;
         const type = buf[pos++];
         if (type & 0x80) {

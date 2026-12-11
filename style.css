@@ -1,5 +1,5 @@
 :root {
-  --bg: #15171c; --card: #1f232b; --line: #343a46; --text: #e6e8ec;
+  --bg: #15171c; --card: #1f232b; --line: #737e91; --text: #e6e8ec;
   --muted: #9aa3b2; --accent: #d9a441; --error: #ff7b72; --ok: #7ee787;
 }
 * { box-sizing: border-box; }
@@ -14,8 +14,6 @@ pre { white-space: pre-wrap; word-break: break-word; margin: 8px 0 0; }
 .drop { display: block; border: 2px dashed var(--line); border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; }
 .drop.over { border-color: var(--accent); }
 .drop input { display: block; margin: 0 auto 8px; }
-.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 12px 0 4px; }
-#bar-fill { height: 100%; width: 0; background: var(--accent); }
 .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 8px; }
 .filters label, .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 .filters .check { flex-direction: row; align-items: center; }
@@ -60,3 +58,6 @@ button, select, summary, input[type="file"]::file-selector-button { min-height: 
 #item-pending { padding-left: 20px; }
 #item-pending li { margin: 8px 0; overflow-wrap: anywhere; }
 #item-pending button { margin-left: 12px; }
+#language-link { display:inline-block; min-height:24px; color:var(--accent); }
+#language-link[hidden] { display:none; }
+#cancel-job { position:fixed; bottom:16px; right:16px; z-index:10; }

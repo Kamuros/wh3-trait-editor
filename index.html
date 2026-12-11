@@ -2,28 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WH3 · Faction traits and inventory</title>
-  <link rel="stylesheet" href="style.css?v=20261211">
+  <link rel="stylesheet" href="style.css?v=110">
 </head>
 <body>
   <header>
     <p class="eyebrow">TOTAL WAR: WARHAMMER III</p>
     <h1>Your faction’s traits and inventory</h1>
     <p>Choose a save, review your characters, and download an edited copy. Files stay in your browser.</p>
-    <p id="catalog-status" role="status">Editor 2026.12.11 · Checking English name data…</p>
+    <p class="note">Supported write paths: 9.0.5 Build 51143.4399233 and 9.0.6. Automated structural tests: 11 December 2026. In-game validation for 9.0.6 is pending. Unknown patches open read-only.</p>
+    <p id="catalog-status" role="status">Editor 1.1.0 · Checking English name data…</p>
   </header>
   <main>
     <section class="card">
       <h2>1. Open your save</h2>
-      <p class="note">Keep the original as a backup. Edited saves still need to be checked in game.</p>
+      <p class="note">Keep the original as a backup. Edited saves still need to be checked in game. Windows save folder: <code>%APPDATA%\The Creative Assembly\Warhammer3\save_games</code>.</p>
       <label class="drop" id="drop">
         <input type="file" id="file" accept=".save">
         <span>Choose a .save file or drop it here</span>
       </label>
       <div id="progress" hidden><progress id="load-meter" max="1" value="0" aria-label="Loading progress"></progress><span id="progress-label" role="status"></span></div>
       <p id="status" role="status"></p>
+      <button id="cancel-job" type="button" hidden>Cancel current task</button>
     </section>
     <section class="card" id="summary-section" hidden>
       <p class="eyebrow">YOUR FACTION</p>
@@ -74,6 +77,7 @@
       <p id="inventory-compatibility" role="status"></p>
       <div class="filters">
         <label>Item type <select id="item-type"><option value="all">All types</option><option value="follower">Followers</option><option value="banner">Banners</option><option value="weapon">Weapons</option><option value="armour">Armour</option><option value="talisman">Talismans</option><option value="enchanted_item">Enchanted items</option><option value="arcane_item">Arcane items</option></select></label>
+        <label>Find an item <input id="item-search" type="search" placeholder="Item name or game key"></label>
         <label class="item-choice">Item <select id="item-choice"></select></label>
         <label>Quantity <input id="item-quantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" aria-describedby="item-status"></label>
         <button id="add-item" type="button">Add to pending changes</button>
@@ -91,7 +95,9 @@
         <p class="note">Working locally. Keep this tab open; large saves can take a minute or more.</p>
       </div>
       <button id="build" disabled>Verify and download edited save</button>
+      <button id="undo" disabled>Undo</button> <button id="redo" disabled>Redo</button>
       <button id="reset" class="secondary">Clear changes</button>
+      <details><summary>Review all pending changes</summary><pre id="change-log"></pre><button id="export-log" disabled>Download edit log</button></details>
       <p id="export-status" role="status" aria-live="polite" aria-atomic="true"></p>
       <a id="download-again" hidden>Download again</a>
     </section>
@@ -102,14 +108,14 @@
       <pre id="diagnostics"></pre>
     </details>
   </main>
-  <footer>Unofficial fan tool. Not affiliated with Creative Assembly or Games Workshop.</footer>
+  <footer>Unofficial fan tool. Not affiliated with Creative Assembly, SEGA or Games Workshop.</footer>
   <script src="js/vendor/fzstd.js" integrity="sha384-j11FJIL1HatEZOwEloCeZcNzDESMGs1ncTc2Kt0LgG0QpBU7lZHgyGU0Mif1OHeH"></script>
-  <script src="js/game-data.js?v=20261211"></script>
-  <script src="js/localisation.js?v=20261211"></script>
-  <script src="js/lzma.js?v=20261211"></script>
-  <script src="js/esf.js?v=20261211"></script>
-  <script src="js/inventory.js?v=20261211"></script>
-  <script src="js/savefile.js?v=20261211"></script>
-  <script src="js/app.js?v=20261211"></script>
+  <script src="js/game-data.js?v=110"></script>
+  <script src="js/localisation.js?v=110"></script>
+  <script src="js/lzma.js?v=110"></script>
+  <script src="js/esf.js?v=110"></script>
+  <script src="js/inventory.js?v=110"></script>
+  <script src="js/savefile.js?v=110"></script>
+  <script src="js/app.js?v=110"></script>
 </body>
 </html>

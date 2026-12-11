@@ -2,7 +2,6 @@
  * Layout evidence and limits: docs/inventory-format.md. No character equipment is rewritten. */
 (function (global) {
   'use strict';
-  const Esf = global.TwEsf;
   const MAX_ADDITIONS = 100;
   const concat = parts => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let offset = 0; for (const p of parts) { out.set(p, offset); offset += p.length; } return out; };
   function uint(value) {

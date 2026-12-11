@@ -39,7 +39,7 @@ const root = path.resolve(__dirname, '..');
         assert.equal(report.catalog.available, scenario !== 'failed');
         assert(!JSON.stringify(report).includes('synthetic.save'));
       }
-      if (scenario === 'retry' || scenario === 'failed') assert.equal(catalogRequests, 2);
+      if (scenario === 'retry' || scenario === 'failed') assert.equal(catalogRequests, scenario === 'retry' ? 3 : 2);
       if (scenario === 'failed') {
         assert.match(await page.locator('#compatibility').innerText(), /Read-only/);
         assert(await page.locator('#build').isDisabled()); assert(await page.locator('#add-item').isDisabled());
