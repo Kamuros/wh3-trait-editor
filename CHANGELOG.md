@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-11
+
+- Fix narrow-screen overflow of save paths and form controls found by GitHub CI.
+
 ## 1.1.0 — 2026-12-11
 
 - Run save parsing and verified exports in disposable background workers with cancellation.

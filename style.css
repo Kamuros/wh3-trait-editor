@@ -61,3 +61,7 @@ button, select, summary, input[type="file"]::file-selector-button { min-height: 
 #language-link { display:inline-block; min-height:24px; color:var(--accent); }
 #language-link[hidden] { display:none; }
 #cancel-job { position:fixed; bottom:16px; right:16px; z-index:10; }
+/* Allow long save paths and form labels to reflow on narrow screens. */
+.card p, code, #faction-name { overflow-wrap:anywhere; }
+.filters label { min-width:0; max-width:100%; }
+button { max-width:100%; white-space:normal; }

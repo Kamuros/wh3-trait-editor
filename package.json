@@ -1,1 +1,15 @@
-{"name":"wh3-trait-editor","version":"1.1.0","private":true,"description":"Static browser save editor; dependencies are test tooling and a manifest of the self-hosted decoder.","scripts":{"test":"node tests/run.cjs"},"dependencies":{"fzstd":"0.1.1"},"devDependencies":{"playwright":"1.62.1"}}
+{
+  "name": "wh3-trait-editor",
+  "version": "1.1.1",
+  "private": true,
+  "description": "Static browser save editor; dependencies are test tooling and a manifest of the self-hosted decoder.",
+  "scripts": {
+    "test": "node tests/run.cjs"
+  },
+  "dependencies": {
+    "fzstd": "0.1.1"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
