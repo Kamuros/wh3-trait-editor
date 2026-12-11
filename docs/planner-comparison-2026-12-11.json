@@ -1,0 +1,2361 @@
+{
+  "trees": 356,
+  "planner_background_entries": 6003,
+  "counts": {
+    "matching_trees": 356,
+    "eligible_entries": 5410,
+    "zero_weight": 28,
+    "not_selectable_background": 553,
+    "sex_restricted": 12
+  },
+  "missing_in_planner": [],
+  "excluded_keys": {
+    "wh3_dlc29_skill_innate_bst_unique_reward_1": "zero_weight",
+    "wh3_dlc29_skill_innate_bst_unique_reward_2": "zero_weight",
+    "wh2_main_skill_magic_beasts_dummy_wyssans_wildform_flock_of_doom": "not_selectable_background",
+    "wh2_main_skill_all_magic_death_dummy_spirit_leech_aspect_of_the_dreadknight": "not_selectable_background",
+    "wh2_main_skill_magic_shadow_mystifying_miasma_enfeebling_foe": "not_selectable_background",
+    "wh2_main_skill_all_magic_wild_dummy_viletide_bray_scream": "not_selectable_background",
+    "wh3_dlc29_skill_innate_bst_unique_reward_3": "zero_weight",
+    "wh3_dlc29_skill_innate_bst_unique_reward_4": "zero_weight",
+    "wh2_main_skill_all_dummy_agent_actions_bst_bray_shaman": "not_selectable_background",
+    "wh_dlc03_skill_magic_beasts_dummy_wyssans_wildform": "not_selectable_background",
+    "wh_main_skill_all_magic_death_dummy_spirit_leech": "not_selectable_background",
+    "wh_dlc05_skill_magic_shadow_mystifying_miasma_dummy": "not_selectable_background",
+    "wh_dlc03_skill_all_magic_wild_dummy_viletide": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_bst_gorebull": "not_selectable_background",
+    "wh2_dlc17_skill_all_dummy_agent_actions_bst_wargor": "not_selectable_background",
+    "wh3_dlc29_skill_innate_brt_unique_reward_1": "zero_weight",
+    "wh_dlc07_skill_brt_knight_vow": "not_selectable_background",
+    "wh_dlc07_skill_brt_questing_vow": "not_selectable_background",
+    "wh_dlc07_skill_brt_grail_vow": "not_selectable_background",
+    "wh2_main_skill_all_magic_heavens_dummy_harmonic_convergence_wind_blast": "not_selectable_background",
+    "wh3_dlc29_skill_innate_brt_unique_reward_2": "zero_weight",
+    "wh2_main_skill_magic_life_wizard_awakening_of_the_wood_earth_blood_dummy": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_brt_damsel": "not_selectable_background",
+    "wh_main_skill_all_magic_heavens_dummy_harmonic_convergence": "not_selectable_background",
+    "wh_dlc05_skill_magic_life_wizard_awakening_of_the_wood_dummy": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_brt_paladin": "not_selectable_background",
+    "wh3_dlc23_skill_innate_chd_lord_overseer_6_deceitful": "not_selectable_background",
+    "wh3_dlc23_skill_innate_chd_lord_sorcerer_prophet_6_scornful": "not_selectable_background",
+    "wh2_main_skill_all_magic_fire_dummy_fireball_cascading_fire_cloak": "not_selectable_background",
+    "wh3_dlc23_skill_chd_magic_hashut_dummy_burning_wrath_dark_subjugation": "not_selectable_background",
+    "wh2_main_skill_all_magic_metal_dummy_searing_doom_plague_of_rust": "not_selectable_background",
+    "wh3_dlc23_skill_all_dummy_agent_actions_chd_bull_centaur_taurruk": "not_selectable_background",
+    "wh3_dlc23_agent_action_daemonsmith_sorcerer_hashuts_blood": "not_selectable_background",
+    "wh3_dlc23_skill_all_dummy_agent_actions_chd_daemonsmith_sorcerer": "not_selectable_background",
+    "wh_main_skill_all_magic_fire_dummy_fireball": "not_selectable_background",
+    "wh3_dlc23_skill_chd_magic_hashut_dummy_burning_wrath": "not_selectable_background",
+    "wh_main_skill_all_magic_metal_dummy_searing_doom": "not_selectable_background",
+    "wh3_dlc23_skill_all_dummy_agent_actions_chd_infernal_castellan": "not_selectable_background",
+    "wh3_main_skill_nur_magic_nurgle_dummy_miasma_of_pestilence_stream_of_corruption": "not_selectable_background",
+    "wh3_main_skill_sla_magic_slaanesh_dummy_lash_of_slaanesh_acquiescence": "not_selectable_background",
+    "wh3_main_skill_tze_magic_tzeentch_dummy_blue_fire_pink_fire_of_tzeentch": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_sla_alluress": "not_selectable_background",
+    "wh3_main_skill_sla_magic_slaanesh_dummy_lash_of_slaanesh": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_kho_bloodreaper": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_tze_iridescent_horror": "not_selectable_background",
+    "wh3_main_skill_tze_magic_tzeentch_dummy_blue_fire_of_tzeentch": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_nur_plagueridden": "not_selectable_background",
+    "wh3_main_skill_nur_magic_nurgle_dummy_miasma_of_pestilence": "not_selectable_background",
+    "wh2_main_skill_magic_dark_chillwind_power_of_darkness_dummy": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_def_death_hag": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_def_death_hag_sla": "not_selectable_background",
+    "wh3_dlc27_skill_all_dummy_agent_actions_sla_druchii_anointed": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_def_khainite_assassin": "not_selectable_background",
+    "wh2_dlc14_skill_all_dummy_agent_actions_def_master": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_def_sorceress": "not_selectable_background",
+    "wh2_main_skill_magic_dark_chillwind_dummy": "not_selectable_background",
+    "wh3_dlc29_skill_innate_def_unique_reward_1": "zero_weight",
+    "wh3_dlc29_skill_innate_dwf_unique_reward_1": "zero_weight",
+    "wh2_dlc17_skill_dwf_runelord_starting_runes_hidden": "not_selectable_background",
+    "wh3_dlc25_skill_all_dummy_agent_actions_dragon_slayer": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_dwf_master_engineer": "not_selectable_background",
+    "wh2_dlc17_skill_dwf_runesmith_starting_runes_hidden": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_dwf_runesmith": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_dwf_thane": "not_selectable_background",
+    "wh3_dlc29_skill_innate_emp_unique_reward_2": "zero_weight",
+    "wh3_dlc29_skill_innate_emp_unique_reward_1": "zero_weight",
+    "wh2_dlc13_skill_huntsmarshal_dummy": "not_selectable_background",
+    "wh3_dlc25_skill_emp_master_engineer_self_master_of_ballistics_innate": "not_selectable_background",
+    "wh3_dlc25_skill_node_emp_wizard_unique_arcane_essays": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_emp_battle_wizard": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_emp_captain": "not_selectable_background",
+    "wh3_dlc25_skill_all_dummy_agent_actions_emp_master_engineer": "not_selectable_background",
+    "wh_main_skill_innate_all_scar_disfiguring": "sex_restricted",
+    "wh3_dlc25_skill_magic_gold_wizard_searing_doom_hidden": "not_selectable_background",
+    "wh_main_skill_all_magic_light_dummy_shems_burning_gaze": "not_selectable_background",
+    "wh3_dlc29_skill_emp_dignitary_agent_actions_priest_of_ulric": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_emp_warrior_priest": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_emp_witch_hunter": "not_selectable_background",
+    "wh3_dlc29_skill_innate_cth_unique_reward_2": "zero_weight",
+    "wh3_main_skill_cth_magic_yang_dummy_dragons_breath_jade_shield": "not_selectable_background",
+    "wh3_dlc29_skill_innate_cth_unique_reward_1": "zero_weight",
+    "wh3_main_skill_cth_magic_yin_dummy_cloak_of_jet_storm_of_shadows": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_cth_alchemist": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_cth_astromancer": "not_selectable_background",
+    "wh3_cp1_skill_all_dummy_agent_actions_cth_clawspeaker": "not_selectable_background",
+    "wh3_dlc24_skill_all_dummy_agent_actions_cth_gate_master": "not_selectable_background",
+    "wh3_dlc25_skill_nemesis_crown_spider_lord": "not_selectable_background",
+    "wh3_dlc26_skill_grn_da_plan_tactic_slots": "not_selectable_background",
+    "wh3_dlc29_skill_innate_grn_unique_reward_2": "zero_weight",
+    "wh2_main_skill_grn_magic_little_waaagh_dummy_sneaky_stabbin_vindicative_glare": "not_selectable_background",
+    "wh3_dlc25_skill_nemesis_crown_night_goblin_lord": "not_selectable_background",
+    "wh3_dlc25_skill_nemesis_crown_monster_lord": "not_selectable_background",
+    "wh3_dlc29_skill_innate_grn_unique_reward_1": "zero_weight",
+    "wh2_main_skill_grn_magic_big_waaagh_dummy_gaze_of_mork_brain_busta": "not_selectable_background",
+    "wh2_pro09_skill_all_dummy_agent_actions_grn_black_orc_big_boss": "not_selectable_background",
+    "wh_main_skill_all_all_self_deadly_onslaught": "not_selectable_background",
+    "wh2_dlc15_skill_all_dummy_agent_actions_grn_river_troll_hag": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_grn_goblin_big_boss": "not_selectable_background",
+    "wh3_dlc26_skill_all_dummy_agent_actions_grn_night_goblin_big_boss": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_grn_shaman": "not_selectable_background",
+    "wh_main_skill_grn_magic_little_waaagh_dummy_sneaky_stabbin": "not_selectable_background",
+    "wh_main_skill_grn_magic_big_waaagh_dummy_gaze_of_mork": "not_selectable_background",
+    "wh2_dlc15_skill_hef_archmage_innate_conduit": "not_selectable_background",
+    "wh2_dlc15_skill_innate_hef_archmage_campaign_7_genius": "not_selectable_background",
+    "wh3_dlc27_skill_node_hef_unique_scrolls_of_power_archmage": "not_selectable_background",
+    "wh2_main_skill_all_magic_high_dummy_apotheosis_soulquench": "not_selectable_background",
+    "wh3_dlc20_skill_quest_daemonblade_mages": "not_selectable_background",
+    "wh_main_skill_all_magic_light_dummy_shems_burning_gaze_phas_protection": "not_selectable_background",
+    "wh2_dlc10_skill_all_dummy_agent_actions_hef_handmaiden": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_hef_loremaster_of_hoeth": "not_selectable_background",
+    "wh3_dlc27_skill_node_hef_unique_scrolls_of_power_loremaster": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_hef_mage": "not_selectable_background",
+    "wh3_dlc27_skill_node_hef_unique_scrolls_of_power_mage": "not_selectable_background",
+    "wh2_main_skill_all_magic_high_dummy_apotheosis": "not_selectable_background",
+    "wh3_dlc27_skill_all_dummy_actions_hef_mist_mage": "not_selectable_background",
+    "wh3_dlc27_skill_all_magic_mists_mathlanns_spite_dummy": "not_selectable_background",
+    "wh3_dlc27_skill_node_hef_unique_scrolls_of_power_mist_mage": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_hef_noble": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_kho_cultist": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_chs_exalted_hero": "not_selectable_background",
+    "wh3_dlc29_skill_innate_ksl_unique_reward_1": "zero_weight",
+    "wh3_dlc24_skill_all_dummy_agent_actions_ksl_hag_witch": "not_selectable_background",
+    "wh3_dlc24_skill_ksl_magic_hag_dummy_cursed_cauldron": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_ksl_patriarch": "not_selectable_background",
+    "wh3_main_skill_lizard_kroqgar_background_scaling": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_lzd_saurus_scar_veteran": "not_selectable_background",
+    "wh3_dlc29_skill_innate_lzd_unique_reward_1": "zero_weight",
+    "wh2_main_skill_all_dummy_agent_actions_lzd_skink_chief": "not_selectable_background",
+    "wh2_dlc17_skill_all_dummy_agent_actions_lzd_skink_oracle": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_lzd_skink_priest": "not_selectable_background",
+    "wh2_dlc09_skill_tmb_nehekhara_lore_dummy_0_djafs_neru": "not_selectable_background",
+    "wh3_dlc29_skill_undeath_magic_lord_dummy": "not_selectable_background",
+    "wh2_main_skill_vmp_magic_vampires_dummy_invocation_of_nehek_danse_macabre": "not_selectable_background",
+    "wh2_dlc09_skill_tmb_hidden_king_title": "not_selectable_background",
+    "wh3_main_skill_innate_nag_herald": "zero_weight",
+    "wh2_dlc11_skill_all_magic_deep_dummy_spiteful_shot_tidecall": "not_selectable_background",
+    "wh3_dlc29_skill_innate_cst_unique_reward_2": "zero_weight",
+    "wh3_dlc29_skill_innate_cst_unique_reward_1": "zero_weight",
+    "wh2_main_skill_all_dummy_agent_actions_vmp_banshee": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_banshee": "not_selectable_background",
+    "wh2_dlc11_skill_all_dummy_agent_actions_cst_gunnery_wight": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_gunnery_wight": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_lahmian_vampire": "not_selectable_background",
+    "wh_main_skill_vmp_magic_vampires_dummy_invocation_of_nehek": "not_selectable_background",
+    "wh2_dlc09_skill_all_dummy_agent_actions_tmb_liche_priest": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_tmb_liche_priest": "not_selectable_background",
+    "wh3_dlc29_skill_nag_magic_undeath_dummy_morkharn_breath_of_darkness": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_mourngul": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_necromancer": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_vmp_necromancer": "not_selectable_background",
+    "wh2_dlc09_skill_all_dummy_agent_actions_tmb_necrotect": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_tomb_herald": "not_selectable_background",
+    "wh2_dlc09_skill_all_dummy_agent_actions_tmb_tomb_prince": "not_selectable_background",
+    "wh2_dlc09_skill_tmb_hidden_prince_title": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_vmp_dignitary": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_vmp_vampire": "not_selectable_background",
+    "wh2_dlc11_skill_all_dummy_agent_actions_cst_fleet_captain": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_nag_fleet_captain": "not_selectable_background",
+    "wh2_dlc11_skill_all_magic_deep_dummy_spiteful_shot": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_vmp_wight_king": "not_selectable_background",
+    "wh_dlc08_skill_nor_chieftain_enable_rage": "not_selectable_background",
+    "wh_dlc08_skill_all_dummy_agent_actions_nor_fimir_balefiend": "not_selectable_background",
+    "wh3_dlc27_skill_all_dummy_agent_actions_nor_fimir_noble": "not_selectable_background",
+    "wh_dlc08_skill_all_dummy_agent_actions_nor_shaman_sorcerer": "not_selectable_background",
+    "wh_dlc08_skill_all_dummy_agent_actions_nor_skin_wolf_werekin": "not_selectable_background",
+    "wh3_dlc25_skill_all_dummy_agent_actions_chs_sorcerer_mnur": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_nur_cultist": "not_selectable_background",
+    "wh3_dlc26_skill_ogr_paymaster_hidden_dummy": "not_selectable_background",
+    "wh3_main_skill_ogr_magic_great_maw_dummy_bullgorger_braingobbler": "not_selectable_background",
+    "wh3_dlc26_skill_all_dummy_agent_actions_ogr_bruiser": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_ogr_butcher": "not_selectable_background",
+    "wh3_main_skill_ogr_magic_great_maw_dummy_bullgorger": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_ogr_firebelly": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_ogr_hunter": "not_selectable_background",
+    "wh2_main_skill_all_magic_plague_dummy_pestilent_breath_bless_with_filth": "not_selectable_background",
+    "wh2_main_skill_all_magic_ruin_dummy_warp_lightning_howling_warpgale": "not_selectable_background",
+    "wh3_main_skill_innate_skv_clawmark_scribe": "zero_weight",
+    "wh2_main_skill_all_dummy_agent_actions_skv_assassin": "not_selectable_background",
+    "wh2_dlc16_skill_all_dummy_agent_actions_skv_chieftain": "not_selectable_background",
+    "wh2_dlc14_skill_all_dummy_agent_actions_skv_eshin_sorcerer": "not_selectable_background",
+    "wh2_dlc14_skill_all_magic_stealth_dummy_warp_stars": "not_selectable_background",
+    "wh2_dlc16_skill_all_dummy_agent_actions_skv_packmaster": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_skv_plague_priest": "not_selectable_background",
+    "wh2_main_skill_all_magic_plague_dummy_pestilent_breath": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_skv_warlock_engineer": "not_selectable_background",
+    "wh3_dlc20_skill_all_dummy_agent_actions_chs_sorcerer_msla": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_sla_cultist": "not_selectable_background",
+    "wh3_dlc27_skill_all_dummy_agent_actions_sla_exalted_hero": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_tmb_tomb_herald": "not_selectable_background",
+    "wh3_dlc20_skill_all_dummy_agent_actions_chs_sorcerer_mtze": "not_selectable_background",
+    "wh3_dlc24_skill_all_dummy_agent_actions_tze_cultist": "not_selectable_background",
+    "wh3_main_skill_all_dummy_agent_actions_tze_cultist": "not_selectable_background",
+    "wh2_dlc11_skill_all_dummy_agent_actions_cst_damned_paladin": "not_selectable_background",
+    "wh2_dlc11_skill_all_dummy_agent_actions_cst_mourngul": "not_selectable_background",
+    "wh3_dlc29_skill_all_dummy_agent_actions_vmp_lahmian_vampire": "not_selectable_background",
+    "wh3_dlc29_skill_dummy_agent_actions_vmp_mourngul": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_chs_sorcerer": "not_selectable_background",
+    "wh3_dlc29_skill_innate_wef_unique_reward_2": "zero_weight",
+    "wh3_dlc29_skill_innate_wef_unique_reward_1": "zero_weight",
+    "wh3_dlc29_skill_innate_wef_unique_reward_3": "zero_weight",
+    "wh2_main_skill_all_dummy_agent_actions_wef_branchwraith": "not_selectable_background",
+    "wh_dlc05_skill_magic_shadow_mystifying_miasma_branchwraith_dummy": "not_selectable_background",
+    "wh2_twa02_skill_all_dummy_agent_actions_wef_glade_captain": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_wef_spellsinger": "not_selectable_background",
+    "wh2_main_skill_all_dummy_agent_actions_wef_waystalker": "not_selectable_background"
+  },
+  "checked_date": "2026-12-11",
+  "planner_version": "Dec 8 2026 (9.0.6)",
+  "database_commit": "ca81f8b34baa6d0ae277197497ec29162ac58b41",
+  "faction_groups": 25,
+  "checked_trees": [
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh_dlc03_skill_node_set_bst_beastlord",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh2_dlc17_skill_node_set_bst_doombull",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh2_dlc17_skill_node_set_bst_great_bray_shaman_beast",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh2_dlc17_skill_node_set_bst_great_bray_shaman_death",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh2_dlc17_skill_node_set_bst_great_bray_shaman_shadows",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh2_dlc17_skill_node_set_bst_great_bray_shaman_wild",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh_dlc03_skill_node_set_bst_bray_shaman_beast",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh_dlc03_skill_node_set_bst_bray_shaman_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh_dlc03_skill_node_set_bst_bray_shaman_shadows",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh_dlc03_skill_node_set_bst_bray_shaman_wild",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh_dlc03_skill_node_set_bst_gorebull",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "bst_beastmen",
+      "node_set": "wh2_dlc17_skill_node_set_bst_wargor",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_main_skill_node_set_brt_lord",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_dlc07_skill_node_set_brt_prophetess_beast",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_dlc07_skill_node_set_brt_prophetess_heavens",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_dlc07_skill_node_set_brt_prophetess_life",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_dlc07_skill_node_set_brt_damsel_beasts",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_main_skill_node_set_brt_damsel",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_dlc07_skill_node_set_brt_damsel_life",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "brt_bretonnia",
+      "node_set": "wh_dlc07_skill_node_set_brt_paladin",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_lord_convoy_overseer",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_overseer",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_sorcerer_prophet_death",
+      "background_entries": 25,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_sorcerer_prophet_fire",
+      "background_entries": 25,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_sorcerer_prophet_hashut",
+      "background_entries": 25,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_sorcerer_prophet_metal",
+      "background_entries": 25,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_bull_centaur_taurruk",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_daemonsmith_sorcerer_death",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_daemonsmith_sorcerer_fire",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_daemonsmith_sorcerer_hashut",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_daemonsmith_sorcerer_metal",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chd_chaos_dwarfs",
+      "node_set": "wh3_dlc23_skill_node_set_chd_infernal_castellan",
+      "background_entries": 14,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_kho_herald_of_khorne",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_nur_herald_of_nurgle_death",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_nur_herald_of_nurgle_nurgle",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_sla_herald_of_slaanesh_shadow",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_sla_herald_of_slaanesh_slaanesh",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_tze_herald_of_tzeentch_metal",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_tze_herald_of_tzeentch_tzeentch",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_sla_alluress_shadow",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_sla_alluress_slaanesh",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_kho_bloodreaper",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_tze_iridescent_horror_metal",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_tze_iridescent_horror_tzeentch",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_nur_plagueridden_death",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dae_daemons",
+      "node_set": "wh3_main_skill_node_set_nur_plagueridden_nurgle",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_main_skill_node_set_def_dreadlord",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_main_skill_node_set_def_dreadlord_fem",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc14_skill_node_set_def_high_beastmaster",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc10_skill_node_set_def_supreme_sorceress_beasts",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc10_skill_node_set_def_supreme_sorceress_dark",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc10_skill_node_set_def_supreme_sorceress_death",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc10_skill_node_set_def_supreme_sorceress_fire",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc10_skill_node_set_def_supreme_sorceress_shadow",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_main_skill_node_set_def_death_hag",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh3_dlc27_sla_druchii_anointed",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_main_skill_node_set_def_khainite_assassin",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc14_skill_node_set_def_master",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc10_skill_node_set_def_sorceress_beasts",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_main_skill_node_set_def_sorceress_dark",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_dlc10_skill_node_set_def_sorceress_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_main_skill_node_set_def_sorceress_fire",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "def_dark_elves",
+      "node_set": "wh2_main_skill_node_set_def_sorceress_shadow",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dwf_dwarfs",
+      "node_set": "wh3_dlc25_skill_node_set_dwf_daemon_slayer",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dwf_dwarfs",
+      "node_set": "wh_main_skill_node_set_dwf_lord",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dwf_dwarfs",
+      "node_set": "wh_dlc06_skill_node_set_dwf_runelord",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dwf_dwarfs",
+      "node_set": "wh3_dlc25_skill_node_set_dwf_dragon_slayer",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dwf_dwarfs",
+      "node_set": "wh_main_skill_node_set_all_engineer",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dwf_dwarfs",
+      "node_set": "wh_main_skill_node_set_all_runesmith",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "dwf_dwarfs",
+      "node_set": "wh2_main_skill_node_set_dwf_thane",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_dlc04_skill_node_set_emp_arch_lector",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_main_skill_node_set_emp_general",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh2_dlc13_skill_node_set_huntsmarshal",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh3_dlc25_skill_node_set_emp_master_engineer",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh3_dlc29_skill_node_set_emp_seneschal_of_the_white_wolf",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_dlc03_skill_node_set_emp_amber_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh2_pro07_skill_node_set_emp_amethyst_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_main_skill_node_set_emp_bright_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_main_skill_node_set_emp_celestial_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh2_main_skill_node_set_emp_captain",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh3_dlc25_skill_node_set_emp_engineer",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh3_dlc25_skill_node_set_emp_gold_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_dlc05_skill_node_set_grey_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_dlc05_skill_node_set_jade_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh_main_skill_node_set_emp_light_wizard",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh3_dlc29_skill_node_set_emp_priest_of_ulric",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh2_main_skill_node_set_emp_warrior_priest",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "emp_empire",
+      "node_set": "wh2_main_skill_node_set_emp_witch_hunter",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_dlc24_skill_node_set_cth_celestial_general_yang",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_dlc24_skill_node_set_cth_celestial_general_yin",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_main_skill_node_set_cth_dragon_blooded_shugengan_yang",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_main_skill_node_set_cth_dragon_blooded_shugengan_yin",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_main_skill_node_set_cth_lord_magistrate_yang",
+      "background_entries": 9,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_main_skill_node_set_cth_lord_magistrate_yin",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_cp1_skill_node_set_cth_sawai",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_cp1_skill_node_set_cth_sawai_caravan",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_main_skill_node_set_cth_lord_caravan_master",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_main_skill_node_set_cth_alchemist",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_main_skill_node_set_cth_astromancer",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_cp1_skill_node_set_cth_clawspeaker_beasts",
+      "background_entries": 14,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_cp1_skill_node_set_cth_clawspeaker_life",
+      "background_entries": 14,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_cp1_skill_node_set_cth_clawspeaker_shadows",
+      "background_entries": 14,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cth_cathay",
+      "node_set": "wh3_dlc24_skill_node_set_cth_gate_master",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh_main_skill_node_set_grn_goblin_great_shaman",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh_dlc06_skill_node_set_grn_night_goblin_warboss",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh_main_skill_node_set_grn_orc_warboss",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh3_dlc26_skill_node_set_grn_savage_orc_great_shaman",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh2_pro09_skill_node_set_grn_black_orc_big_boss",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh2_dlc15_skill_node_set_grn_river_troll_hag",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh2_main_skill_node_set_grn_goblin_big_boss",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh3_dlc26_skill_node_set_grn_night_goblin_big_boss",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh_main_skill_node_set_grn_night_goblin_shaman",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "grn_greenskins",
+      "node_set": "wh_main_skill_node_set_grn_orc_shaman",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_beasts",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_death",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_fire",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_heavens",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_high",
+      "background_entries": 28,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_life",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_light",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_metal",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_archmage_shadows",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_main_skill_node_set_hef_prince",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_main_skill_node_set_hef_princess",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh3_dlc27_skill_node_set_hef_sea_helm",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc10_skill_node_set_hef_handmaiden",
+      "background_entries": 25,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_main_skill_node_set_hef_loremaster_of_hoeth",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_mage_beasts",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_mage_death",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_mage_fire",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc10_skill_node_set_hef_mage_heavens",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_main_skill_node_set_hef_mage_high",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_main_skill_node_set_hef_mage_life",
+      "background_entries": 28,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_main_skill_node_set_hef_mage_light",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc15_skill_node_set_hef_mage_metal",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_dlc10_skill_node_set_hef_mage_shadows",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh3_dlc27_skill_node_set_hef_mist_mage",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "hef_high_elves",
+      "node_set": "wh2_main_skill_node_set_hef_noble",
+      "background_entries": 25,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "kho_khorne",
+      "node_set": "wh3_dlc26_skill_node_set_kho_bloodspeaker",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "kho_khorne",
+      "node_set": "wh3_dlc20_chs_lord_mkho",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "kho_khorne",
+      "node_set": "wh3_main_skill_node_set_kho_herald_of_khorne",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "kho_khorne",
+      "node_set": "wh3_main_skill_node_set_kho_bloodreaper",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "kho_khorne",
+      "node_set": "wh3_main_skill_node_set_kho_cultist",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "kho_khorne",
+      "node_set": "wh3_dlc20_chs_exalted_hero_mkho",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ksl_kislev",
+      "node_set": "wh3_main_skill_node_set_ksl_boyar",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ksl_kislev",
+      "node_set": "wh3_dlc24_skill_node_set_ksl_druzhina",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ksl_kislev",
+      "node_set": "wh3_dlc24_skill_node_set_ksl_hag_witch_beasts",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ksl_kislev",
+      "node_set": "wh3_dlc24_skill_node_set_ksl_hag_witch_death",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ksl_kislev",
+      "node_set": "wh3_dlc24_skill_node_set_ksl_hag_witch_hag",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ksl_kislev",
+      "node_set": "wh3_dlc24_skill_node_set_ksl_hag_witch_shadows",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ksl_kislev",
+      "node_set": "wh3_main_skill_node_set_ksl_patriarch",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_dlc13_skill_node_set_ancient_kroxigor",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_dlc12_skill_node_set_lzd_red_crested_skink_chief",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_main_skill_node_set_lzd_saurus_old_blood",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_main_skill_node_set_lzd_saurus_scar_veteran",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_main_skill_node_set_lzd_skink_chief",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_dlc17_skill_node_set_lzd_skink_oracle",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_main_skill_node_set_lzd_skink_priest_beasts",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "lzd_lizardmen",
+      "node_set": "wh2_main_skill_node_set_lzd_skink_priest_heavens",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_death",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_light",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_nehekhara",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_shadow",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_undeath",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_vmp_master_necromancer_undeath",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh_main_skill_node_set_vmp_master_necromancer",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_tomb_king",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_fem_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_fem_deep",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_cst_admiral_female_undeath",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_fem",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_deep",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_cst_admiral_undeath",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh_main_skill_node_set_vmp_lord",
+      "background_entries": 23,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_main_skill_node_set_vmp_banshee",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_gunnery_wight",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_nag_lahmian_vampire",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_death",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_light",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_nehekhara",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_shadow",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_priest_undeath",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_nag_mourngul",
+      "background_entries": 14,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_vmp_necromancer_undeath",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh_main_skill_node_set_vmp_necromancer",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_necrotect",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_nag_tomb_herald",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_tomb_prince",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh_main_skill_node_set_vmp_vampire",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh_dlc05_skill_node_set_vmp_vampire_shadow",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_fleet_captain_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_fleet_captain_deep",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh3_dlc29_skill_node_set_cst_fleet_captain_undeath",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_dlc11_skill_node_set_cst_fleet_captain",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nag_undead_legions",
+      "node_set": "wh2_main_skill_node_set_vmp_wight_king",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh3_dlc27_skill_node_set_nor_great_shaman_sorcerer_death",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh3_dlc27_skill_node_set_nor_great_shaman_sorcerer_fire",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh3_dlc27_skill_node_set_nor_great_shaman_sorcerer_metal",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh_dlc08_skill_node_set_nor_marauder_chieftain",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh_dlc08_skill_node_set_nor_fimir_balefiend_fire",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh_dlc08_skill_node_set_nor_fimir_balefiend_shadow",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh3_dlc27_skill_node_set_nor_fimir_noble",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh_dlc08_skill_node_set_nor_shaman_sorcerer_death",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh_dlc08_skill_node_set_nor_shaman_sorcerer_fire",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh_dlc08_skill_node_set_nor_shaman_sorcerer_metal",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nor_norsca",
+      "node_set": "wh_dlc08_skill_node_set_nor_skin_wolf_werekin",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_dlc25_chs_lord_mnur",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_death_mnur",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_nurgle_mnur",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_main_skill_node_set_nur_herald_of_nurgle_death",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_main_skill_node_set_nur_herald_of_nurgle_nurgle",
+      "background_entries": 24,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_dlc25_chs_sorcerer_death_mnur",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_dlc25_chs_sorcerer_nurgle_mnur",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_main_skill_node_set_nur_cultist",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_dlc20_chs_exalted_hero_mnur",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_main_skill_node_set_nur_plagueridden_death",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "nur_nurgle",
+      "node_set": "wh3_main_skill_node_set_nur_plagueridden_nurgle",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_dlc26_skill_node_set_ogr_paymaster",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_main_skill_node_set_ogr_slaughtermaster_beasts",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_dlc26_skill_node_set_ogr_slaughtermaster_death",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_main_skill_node_set_ogr_slaughtermaster_great_maw",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_dlc26_skill_node_set_ogr_slaughtermaster_heavens",
+      "background_entries": 20,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_main_skill_node_set_ogr_tyrant",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_dlc26_skill_node_set_ogr_bruiser",
+      "background_entries": 14,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_main_skill_node_set_ogr_butcher_beasts",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_dlc26_skill_node_set_ogr_butcher_death",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_main_skill_node_set_ogr_butcher_great_maw",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_dlc26_skill_node_set_ogr_butcher_heavens",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_main_skill_node_set_ogr_firebelly",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "ogr_ogre_kingdoms",
+      "node_set": "wh3_main_skill_node_set_ogr_hunter",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_main_skill_node_set_skv_grey_seer_plague",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_main_skill_node_set_skv_grey_seer_ruin",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_dlc14_skill_node_set_skv_master_assassin",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_dlc12_skill_node_set_skv_warlock_master",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_main_skill_node_set_skv_warlord",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_main_skill_node_set_skv_assassin",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_dlc16_skill_node_set_skv_chieftain",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_dlc14_skill_node_set_skv_eshin_sorcerer",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_dlc16_skill_node_set_skv_packmaster",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_main_skill_node_set_skv_plague_priest",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "skv_skaven",
+      "node_set": "wh2_main_skill_node_set_skv_warlock_engineer",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_dlc20_chs_lord_msla",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_dlc27_chs_sorcerer_lord_shadow_msla",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_dlc27_chs_sorcerer_lord_slaanesh_msla",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_main_skill_node_set_sla_herald_of_slaanesh_shadow",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_main_skill_node_set_sla_herald_of_slaanesh_slaanesh",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_main_skill_node_set_sla_alluress_shadow",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_main_skill_node_set_sla_alluress_slaanesh",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_dlc20_chs_sorcerer_shadows_msla",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_dlc20_chs_sorcerer_slaanesh_msla",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_main_skill_node_set_sla_cultist",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_dlc27_sla_druchii_anointed",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "sla_slaanesh",
+      "node_set": "wh3_dlc27_chs_exalted_hero_msla",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_death",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_light",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_nehekhara",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_shadow",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_high_priest_undeath",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_tomb_king",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_death",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_light",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_nehekhara",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_liche_priest_shadow",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_liche_priest_undeath",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_necrotect",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh3_dlc29_skill_node_set_tmb_tomb_herald",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tmb_tomb_kings",
+      "node_set": "wh2_dlc09_skill_node_set_tmb_tomb_prince",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_dlc24_skill_node_set_chs_lord_mtze",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_metal_mtze",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_tzeentch_mtze",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_main_skill_node_set_tze_herald_of_tzeentch_metal",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_main_skill_node_set_tze_herald_of_tzeentch_tzeentch",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_dlc20_chs_sorcerer_metal_mtze",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_dlc20_chs_sorcerer_tzeentch_mtze",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_main_skill_node_set_tze_cultist",
+      "background_entries": 19,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_dlc24_skill_node_set_chs_exalted_hero_mtze",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_main_skill_node_set_tze_iridescent_horror_metal",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "tze_tzeentch",
+      "node_set": "wh3_main_skill_node_set_tze_iridescent_horror_tzeentch",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_fem_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_fem_deep",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh3_dlc29_skill_node_set_cst_admiral_female_undeath",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_fem",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral_deep",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh3_dlc29_skill_node_set_cst_admiral_undeath",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_admiral",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_ghost_paladin",
+      "background_entries": 2,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_gunnery_wight",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_mourngul",
+      "background_entries": 14,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_fleet_captain_death",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_fleet_captain_deep",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh3_dlc29_skill_node_set_cst_fleet_captain_undeath",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "cst_vampire_coast",
+      "node_set": "wh2_dlc11_skill_node_set_cst_fleet_captain",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh3_dlc29_skill_node_set_vmp_master_necromancer_undeath",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh_main_skill_node_set_vmp_master_necromancer",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh2_main_skill_node_set_vmp_banshee",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh3_dlc29_skill_node_set_vmp_lahmian_vampire",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh3_dlc29_skill_node_set_vmp_mourngul",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh3_dlc29_skill_node_set_vmp_necromancer_undeath",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh_main_skill_node_set_vmp_necromancer",
+      "background_entries": 17,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh_main_skill_node_set_vmp_vampire",
+      "background_entries": 21,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh_dlc05_skill_node_set_vmp_vampire_shadow",
+      "background_entries": 18,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "vmp_vampire_counts",
+      "node_set": "wh2_main_skill_node_set_vmp_wight_king",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc26_skill_node_set_kho_bloodspeaker",
+      "background_entries": 27,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_main_skill_node_set_chs_lord",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_lord_mkho",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc25_chs_lord_mnur",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_lord_msla",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc24_skill_node_set_chs_lord_mtze",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_main_skill_node_set_chs_sorcerer_lord_death",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_main_skill_node_set_chs_sorcerer_lord_fire",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_main_skill_node_set_chs_sorcerer_lord_metal",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_dlc07_skill_node_set_chs_sorcerer_lord_shadow",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_death_mnur",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_nurgle_mnur",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_metal_mtze",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_lord_tzeentch_mtze",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_main_skill_node_set_chs_chaos_sorcerer_death",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_main_skill_node_set_chs_chaos_sorcerer_fire",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_main_skill_node_set_chs_chaos_sorcerer_metal",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh_dlc07_skill_node_set_chs_sorcerer_shadow",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc25_chs_sorcerer_death_mnur",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc25_chs_sorcerer_nurgle_mnur",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_shadows_msla",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_slaanesh_msla",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_metal_mtze",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_sorcerer_tzeentch_mtze",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh2_main_skill_node_set_chs_exalted_hero",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_exalted_hero_mkho",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc20_chs_exalted_hero_mnur",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc27_chs_exalted_hero_msla",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_dlc24_skill_node_set_chs_exalted_hero_mtze",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_main_skill_node_set_nur_plagueridden_death",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "chs_chaos",
+      "node_set": "wh3_main_skill_node_set_nur_plagueridden_nurgle",
+      "background_entries": 22,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_ancient_treeman",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_glade_lord",
+      "background_entries": 16,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_glade_lord_fem",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_malicious_ancient_treeman_beasts",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_malicious_ancient_treeman_life",
+      "background_entries": 10,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_malicious_ancient_treeman_shadows",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_spellweaver_beasts",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_spellweaver_dark",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_spellweaver_high",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_spellweaver_life",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_spellweaver_shadows",
+      "background_entries": 12,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_branchwraith",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_twa02_skill_node_set_wef_glade_captain",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_malicious_branchwraith_beasts",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_malicious_branchwraith_life",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh2_dlc16_skill_node_set_wef_malicious_branchwraith_shadows",
+      "background_entries": 11,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_spellsinger_beasts",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_spellsinger_life",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_spellsinger_shadow",
+      "background_entries": 13,
+      "all_database_eligible_entries_present": true
+    },
+    {
+      "faction_group": "wef_wood_elves",
+      "node_set": "wh_dlc05_skill_node_set_wef_waystalker",
+      "background_entries": 15,
+      "all_database_eligible_entries_present": true
+    }
+  ]
+}

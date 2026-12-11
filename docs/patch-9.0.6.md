@@ -1,5 +1,8 @@
 # Patch 9.0.6 review — 2026-12-09
 
+Later update: [2026-12-11 full-pool comparison](planner-comparison-2026-12-11.md) supersedes the donor/string-presence restriction described in this historical report. Faction and version checks remain enforced.
+
+
 **Current status:** 9.0.6 writing is now enabled; see [write support](#906-write-support). The 9.0.6 extract subsequently became available and is now installed. See [verified database update](#verified-906-database-installed). Earlier sections below record the investigation before that release; their missing-database and temporary-exclusion statements are superseded.
 
 ## Inputs and limits

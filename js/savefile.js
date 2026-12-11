@@ -188,7 +188,7 @@
     return pools;
   }
 
-  /** Traits this character may take: seen on its own subtype and present in its string table. */
+  /** Version-matched database rules for the destination character. */
   function patchAllowsTrait(ch, key) {
     if (!['9.0.5', '9.0.6'].includes(ch.gamePatch)) return false;
     const data = global.TwGameData, subculture = data?.factions?.[ch.faction];
@@ -203,12 +203,36 @@
   function optionsFor(ch, pools, subtypeOrdinal) {
     // Supported layouts use subtype field 13; alternative grouping cannot permit edits.
     if (!ch.innateKey || ch.protected || ch.unclassified || subtypeOrdinal !== 13) return [];
-    const pool = pools.get(ch.direct.get(subtypeOrdinal));
-    if (!pool) return [];
-    return [...pool.entries()]
-      .filter(([key]) => ch.segment.asciiIndex.has(key) && patchAllowsTrait(ch, key))
-      .map(([key, count]) => ({ key, count }))
+    const data = global.TwGameData, rules = ch.gamePatch === '9.0.5' ? data?.traitRules905 : data?.traitRules;
+    const keys = new Set((rules?.[ch.direct.get(13)] || []).map(rule => rule[0]));
+    const canAppend = Boolean(global.TwInventory && ch.segment.signature === 0xabcb && ch.segment.ascii.size === ch.segment.asciiCount);
+    return [...keys].filter(key => patchAllowsTrait(ch, key) && (canAppend || ch.segment.asciiIndex.has(key)))
+      .map(key => ({ key, count: pools.get(ch.direct.get(13))?.get(key) || 0 }))
       .sort((a, b) => a.key.localeCompare(b.key));
+  }
+
+  // Item keys retain their allocated IDs; missing trait keys follow them. The
+  // same deterministic plan is used for writing and full-byte verification.
+  function planStrings(model, edits, inventoryPlan) {
+    const plans = new Map();
+    if (inventoryPlan?.strings.length) plans.set(inventoryPlan.segment, { segment: inventoryPlan.segment, strings: inventoryPlan.strings.slice() });
+    for (const [ch, key] of edits) {
+      const segment = ch.segment;
+      if (segment.asciiIndex.has(key)) continue;
+      if (!global.TwInventory || segment.signature !== 0xabcb || segment.ascii.size !== segment.asciiCount) throw new Error('Cannot append trait keys to this string-table layout.');
+      if (!plans.has(segment)) plans.set(segment, { segment, strings: [] });
+      const plan = plans.get(segment);
+      if (plan.strings.some(s => s.key === key)) continue;
+      let index = 0;
+      for (const id of segment.ascii.keys()) index = Math.max(index, id + 1);
+      for (const item of plan.strings) index = Math.max(index, item.index + 1);
+      if (!/^[a-z0-9_]+$/.test(key) || index > 0xffffffff || segment.asciiCount + plan.strings.length >= 0xffffffff) throw new Error('Trait string index exceeds the supported range.');
+      plan.strings.push({ key, index });
+    }
+    return plans;
+  }
+  function stringIndex(segment, key, plans) {
+    return segment.asciiIndex.get(key) ?? plans.get(segment)?.strings.find(s => s.key === key)?.index;
   }
 
   function bytesEqual(a, b) {
@@ -217,13 +241,13 @@
     return true;
   }
 
-  async function buildSegment(seg, editsBySegment, dirty, progress, inventoryPlan) {
+  async function buildSegment(seg, editsBySegment, dirty, progress, inventoryPlan, stringPlans) {
     const replacements = [];
     for (const child of seg.children) {
       if (!child.segment || !dirty.has(child.segment)) continue;
-      const raw = await buildSegment(child.segment, editsBySegment, dirty, progress, inventoryPlan);
+      const raw = await buildSegment(child.segment, editsBySegment, dirty, progress, inventoryPlan, stringPlans);
       if (raw.length !== child.entry.uncompressedSize) {
-        if (!inventoryPlan || !child.entry.sizeField) throw new Error('This compressed size change is not supported.');
+        if (!child.entry.sizeField) throw new Error('This compressed size change is not supported.');
         replacements.push({ entry: child.entry.sizeField, bytes: global.TwInventory.uint(raw.length) });
       }
       const packed = await Lzma.encode(raw, child.entry.props, (f) => progress('Compressing edited data…', f));
@@ -242,7 +266,7 @@
       buf = new Uint8Array(seg.buf);
       const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
       for (const { ch, key } of own) {
-        const newIndex = seg.asciiIndex.get(key);
+        const newIndex = stringIndex(seg, key, stringPlans);
         if (newIndex === undefined) throw new Error(`"${key}" is not in this character's string table`);
         ch.offsets.forEach((offset, i) => {
           if (buf[offset - 1] !== ASCII_NODE || dv.getUint32(offset, true) !== ch.indices[i]) {
@@ -253,7 +277,7 @@
       }
     }
     let result = replacements.length ? Esf.applyReplacements(buf, replacements) : buf;
-    if (inventoryPlan?.segment === seg) result = global.TwInventory.appendStrings(result, inventoryPlan);
+    if (stringPlans.has(seg)) result = global.TwInventory.appendStrings(result, stringPlans.get(seg));
     if (result.length > MAX_EXPANDED_BYTES) throw new Error('Expanded save exceeds the 256 MiB limit.');
     return result;
   }
@@ -270,17 +294,18 @@
       if (ch.protected) throw new Error('Legendary and unique characters cannot be edited.');
       if (ch.unclassified) throw new Error('This character type is unverified and cannot be edited.');
       if (!model.playerFaction || ch.faction !== model.playerFaction || ch.internalCommander || !model.playerCharacters.includes(ch)) throw new Error('Character is not an editable member of the player faction.');
-      if (!optionsFor(ch, allowedPools, 13).some(option => option.key === key)) throw new Error('Trait is not observed for this character subtype.');
+      if (!optionsFor(ch, allowedPools, 13).some(option => option.key === key)) throw new Error('Trait is not eligible for this character subtype and faction.');
       if (!editsBySegment.has(ch.segment)) editsBySegment.set(ch.segment, []);
       editsBySegment.get(ch.segment).push({ ch, key });
       for (let s = ch.segment; s; s = s.parentLink ? s.parentLink.parent : null) dirty.add(s);
     }
-    return buildSegment(model.root, editsBySegment, dirty, progress, inventoryPlan);
+    return buildSegment(model.root, editsBySegment, dirty, progress, inventoryPlan, planStrings(model, edits, inventoryPlan));
   }
 
   /** Re-reads the produced file from scratch and compares every character. Returns a list of problems. */
   async function verify(outputBytes, model, edits, progress, additions = new Map()) {
     const inventoryPlan = additions.size ? global.TwInventory.plan(model, additions) : null;
+    const stringPlans = planStrings(model, edits, inventoryPlan);
     const check = await load(outputBytes, (label, f) => progress(`Verifying: ${label}`, f));
     const problems = check.problems.slice();
     if (!edits.size && !additions.size && !bytesEqual(outputBytes, model.root.buf)) problems.push('No-edit export is not byte-identical.');
@@ -293,22 +318,22 @@
       let expectedBytes = new Uint8Array(before.buf);
       const dv = new DataView(expectedBytes.buffer);
       for (const [ch, key] of edits) if (ch.segment === before) {
-        const index = before.asciiIndex.get(key);
-        if (index === undefined) { problems.push('Edited key missing from original string table.'); continue; }
+        const index = stringIndex(before, key, stringPlans);
+        if (index === undefined) { problems.push('Edited key missing from the string allocation plan.'); continue; }
         for (const offset of ch.offsets) dv.setUint32(offset, index, true);
       }
       const replacements = before.children.flatMap((child, j) => {
         const entry = after.children[j].entry;
         const patches = [{ entry: child.entry, bytes: after.buf.subarray(entry.dataStart, entry.dataStart + entry.dataLen) }];
         if (entry.uncompressedSize !== child.entry.uncompressedSize) {
-          if (!inventoryPlan || !child.entry.sizeField) problems.push('Unexpected compressed size change.');
+          if (!child.entry.sizeField) problems.push('Unexpected compressed size change.');
           else patches.push({ entry: child.entry.sizeField, bytes: global.TwInventory.uint(entry.uncompressedSize) });
         }
         return patches;
       });
       if (inventoryPlan?.segment === before) replacements.push(...inventoryPlan.replacements);
       if (replacements.length && !bytesEqual(before.buf, after.buf)) expectedBytes = Esf.applyReplacements(expectedBytes, replacements);
-      if (inventoryPlan?.segment === before) expectedBytes = global.TwInventory.appendStrings(expectedBytes, inventoryPlan);
+      if (stringPlans.has(before)) expectedBytes = global.TwInventory.appendStrings(expectedBytes, stringPlans.get(before));
       if (!bytesEqual(expectedBytes, after.buf)) problems.push(`Unexpected byte changes in ${before.label}.`);
       if (after.scanStats.malformedRecords || after.scanStats.partialRecords) problems.push('Output contains unread records.');
       await progress('Checking unchanged save data…', (i + 1) / model.segments.length);

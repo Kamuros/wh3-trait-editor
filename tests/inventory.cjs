@@ -75,6 +75,26 @@ async function wrap(raw){
   assert(Buffer.from(await Save.build(current,new Map(),async()=>{})).equals(source));
   const loaded=await Save.load(result,async()=>{});assert.equal(loaded.inventory.pool.items.length,6);assert.equal(loaded.inventory.counter.value,260);
  }
+ // Full database choices: no donor, no pre-existing key, two characters sharing
+ // one newly appended trait, optionally combined with new item strings.
+ for (const compressed of [false,true]) for (const withItems of [false,true]) {
+  const raw=fixture(255,1,false,'v9.0.6 Build 999','wh2_dlc09_tmb_tomb_king'),source=compressed?await wrap(raw):raw;
+  const model=await Save.load(source,async()=>{}), key='wh3_dlc29_skill_innate_nag_herald_of_undeath';
+  const character=model.playerCharacters[0], segment=character.segment;
+  assert(!segment.asciiIndex.has(key));
+  assert(Save.optionsFor(character,new Map(),13).some(o=>o.key===key));
+  const second=withItems?'wh3_dlc29_skill_innate_nag_flesh_crafter':key;
+  const edits=new Map(model.playerCharacters.map((c,i)=>[c,i?second:key])),items=withItems?additions:new Map();
+  const result=await Save.build(model,edits,async()=>{},items);
+  assert.equal((await Save.verify(result,model,edits,async()=>{},items)).length,0);
+  const after=await Save.load(result,async()=>{});
+  assert.equal(after.playerCharacters[0].innateKey,key);assert.equal(after.playerCharacters[1].innateKey,second);
+  assert.equal(after.playerCharacters[0].segment.ascii.size,segment.ascii.size+(withItems?3:1));
+  assert(Buffer.from(await Save.build(model,new Map(),async()=>{})).equals(source));
+  const damaged=result.slice();damaged[4]^=1;assert((await Save.verify(damaged,model,edits,async()=>{},items)).length>0);
+  if(compressed)assert.equal(after.root.children[0].entry.uncompressedSize,after.segments[1].buf.length);
+  await assert.rejects(()=>Save.build(model,new Map([[character,'wh2_dlc09_skill_innate_tmb_scavenger']]),async()=>{}),/not eligible/);
+ }
  const bad=await Save.load(fixture(),async()=>{});bad.inventory.counter.value=1;bad.inventory=Inv.read(bad);assert(bad.inventory.blockers.length);assert.throws(()=>Inv.plan(bad,additions),/IDs/);
  const full=await Save.load(fixture(0xfffffffe),async()=>{});assert.throws(()=>Inv.plan(full,additions),/range/);
  assert(Inv.inFactionSet(Data,'all',faction));assert(Inv.inFactionSet(Data,'anc_set_exclusive_nagash',faction));assert(!Inv.inFactionSet(Data,'anc_set_exclusive_high_elves',faction));assert(!Inv.inFactionSet(Data,'all','unknown_mod_faction'));

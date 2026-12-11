@@ -19,7 +19,7 @@ Windows saves are normally under `%APPDATA%\The Creative Assembly\Warhammer3\sav
 
 The default view excludes other factions, internal colonel records, and reserve/inactive records. Use **Include reserve / inactive records** to see additional records assigned to your faction. These may include recruitment candidates; their exact status is not inferred.
 
-Alternatives are innate traits observed on the same character subtype elsewhere in the save. This provides more options than restricting the pool to your own roster, but is not a complete database or proof of every game eligibility rule. Both the interface and export API restrict edits to your faction. Version-matched database restrictions apply to both 9.0.5 and 9.0.6; an observed donor alone cannot authorize a trait.
+Trait choices use the full version-matched vanilla database, filtered by the destination character's subtype, agent type, faction and subculture. They no longer need a donor character or an existing string-table key in an ABCB save. Missing keys are appended and verified during export. Scripted/zero-weight, fixed and unverified campaign/sex-restricted choices remain excluded. Both the interface and export API restrict edits to your faction.
 
 ## Actual in-game names
 
@@ -41,7 +41,7 @@ Language data stays in memory for the current page session. Explicit custom-name
 
 ## Inventory
 
-The inventory view lists unequipped copies and equipment held by your faction's characters, including legendary characters. Choose an eligible item and quantity, then **Add to pending changes**. Remove an individual queued item or use **Clear changes** to undo selections before exporting.
+The inventory view lists unequipped copies and equipment held by your faction's characters, including legendary characters. Mounts are hidden and cannot be added; their existing records remain unchanged. Choose an eligible item and quantity, then **Add to pending changes**. Remove an individual queued item or use **Clear changes** to undo selections before exporting.
 
 The add list uses vanilla 9.0.6 random-drop flags (generated addability is unchanged from 9.0.5) and faction/culture restrictions, including universal drops. It excludes unique/legendary, quest-only, mount, restricted-ownership and unsupported items. Not every follower is a random drop, so this is intentionally a subset. Mods may change eligibility. New copies go into the unequipped inventory; existing equipment is untouched. Add at most 100 items per export.
 
@@ -80,6 +80,7 @@ node tests/compressed-roundtrip.cjs
 node tests/inventory.cjs
 node tests/name-status.cjs
 node tests/eligibility-security.cjs
+node tests/full-pools.cjs
 ```
 
 With Playwright and Chromium already installed in a test environment, `node tests/browser-names.cjs` checks automatic English names, catalog failure/retry, missing-name diagnostics and 9.0.6 verified trait download using synthetic saves. No browser dependency is shipped with the editor.
@@ -99,3 +100,5 @@ MIT; see [LICENSE](LICENSE). The bundled Zstandard decoder has its own [MIT noti
 Unofficial fan tool, unaffiliated with Creative Assembly or Games Workshop.
 
 The [2026-12-10 code, security and eligibility audit](docs/audit-2026-12-10.md) records fixed issues, source evidence and remaining limits.
+
+See the [planner comparison and full trait-pool update](docs/planner-comparison-2026-12-11.md): 356 regular-character lists checked across 25 faction groups.

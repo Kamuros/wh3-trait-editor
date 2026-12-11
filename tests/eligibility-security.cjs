@@ -18,15 +18,15 @@ const { TwSave: S, TwInventory: I, TwLabels: L, TwEsf: E, TwGameData: D } = ctx,
     const forbidden = 'wh2_dlc09_skill_innate_tmb_wise';
     hero.segment.asciiIndex.set(forbidden, 0);
     const options = S.optionsFor(hero, new Map([[hero.direct.get(13), new Map([[forbidden, 1]])]]), 13);
-    assert.equal(options.length, 0);
+    assert(!options.some(o => o.key === forbidden));
   }
   const m = await S.load(fixture('v9.0.6 Build 999'), tick), ch = m.playerCharacters[0];
   ch.direct.set(13, 'wh3_dlc29_tmb_tomb_herald'); ch.direct.set(12, 'engineer');
   const wise = 'wh2_dlc09_skill_innate_tmb_wise', weapon = 'wh2_main_skill_innate_all_weapon_master';
   const candidates = [wise, weapon, weapon + '_melee_only']; candidates.forEach(k => ch.segment.asciiIndex.set(k, 0));
   const pools = new Map([[ch.direct.get(13), new Map(candidates.map(k => [k, 1]))]]);
-  assert.deepEqual(Array.from(S.optionsFor(ch, pools, 13), o => o.key), [weapon + '_melee_only']);
-  ch.gamePatch = '9.0.5'; assert.deepEqual(new Set(Array.from(S.optionsFor(ch, pools, 13), o => o.key)), new Set([wise, weapon]));
+  assert.deepEqual(Array.from(S.optionsFor(ch, pools, 13), o => o.key).filter(k => candidates.includes(k)), [weapon + '_melee_only']);
+  ch.gamePatch = '9.0.5'; assert.deepEqual(new Set(Array.from(S.optionsFor(ch, pools, 13), o => o.key).filter(k => candidates.includes(k))), new Set([wise, weapon]));
   // Every offered item satisfies the current faction set; unknown/prototype keys fail closed.
   for (const faction of ['wh3_dlc29_nag_host_of_nagash', 'wh2_dlc09_tmb_khemri', 'wh_main_dwf_dwarfs']) {
     const items = I.allowedItems({ gameVersion: 'v9.0.6 Build 999', playerFaction: faction });

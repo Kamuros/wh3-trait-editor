@@ -35,7 +35,7 @@ const { TwSave: Save, TwLabels: L } = ctx, labels = new Map(), progress = async 
   keys.forEach(k => hero.segment.asciiIndex.set(k, 100));
   const pool = new Map([[hero.direct.get(13), new Map(keys.map(k => [k, 1]))]]);
   const choices = () => Array.from(Save.optionsFor(hero, pool, 13), o => o.key);
-  assert.deepEqual(choices(), [weapon + '_melee_only']);
+  assert.deepEqual(choices().filter(k => keys.includes(k)), [weapon + '_melee_only']);
   hero.faction = 'wh2_dlc09_tmb_khemri'; hero.direct.set(12, 'dignitary');
   assert(choices().includes(wise)); assert(!choices().includes(weapon));
   hero.faction = updated.playerFaction; hero.direct.set(12, 'engineer'); hero.gamePatch = '9.0.5';

@@ -25,6 +25,8 @@ const root = path.resolve(__dirname, '..');
       await page.waitForFunction(() => document.getElementById('status').textContent.startsWith('Loaded'));
       assert.equal(await page.locator('#rows tr').count(), 2);
       assert.equal(await page.locator('#inventory-rows tr').count(), 1);
+      assert(!/mount|skeletal steed/i.test(await page.locator('#inventory-rows').innerText()));
+      assert.match(await page.locator('#inventory-summary').innerText(), /1 unequipped/);
       if (['normal', 'retry', '9.0.6'].includes(scenario)) {
         assert.match(await page.locator('#rows tr').first().innerText(), /Roderika Barrichmere/);
         assert(await page.locator('#name-diagnostics-panel').isHidden());
@@ -52,7 +54,7 @@ const root = path.resolve(__dirname, '..');
       }
       if (scenario === '9.0.6') {
         assert.match(await page.locator('#compatibility').innerText(), /writing is enabled/);
-        await page.locator('#rows select').first().selectOption('wh2_main_skill_innate_all_strong');
+        await page.locator('#rows select').first().selectOption('wh2_main_skill_innate_all_disciplined');
         assert(!(await page.locator('#build').isDisabled()));
         const pending = page.waitForEvent('download'); await page.locator('#build').click();
         const result = await pending; assert(fs.statSync(await result.path()).size > 0);

@@ -21,10 +21,13 @@ def rows(name):
 def db(name):
     return rows(f'db/{name}_tables/data__.tsv')
 
+background_skills = {r['key'] for r in db('character_skills') if r['is_background_skill'] == 'true'}
+with (args.legacy_source_dir / 'db/character_skills_tables/data__.tsv').open(encoding='utf-8-sig', newline='') as stream:
+    background_skills.update(r['key'] for r in csv.DictReader(stream, delimiter='\t', quoting=csv.QUOTE_NONE) if r.get('is_background_skill') == 'true')
 all_labels = {}
 for name in ['names', 'character_skills', 'agent_subtypes', 'ancillaries']:
     all_labels.update({r['key']: r['text'] for r in rows(f'text/db/{name}__.loc.tsv') if r['text']})
-labels = {k: v for k, v in all_labels.items() if k.startswith(('names_name_', 'agent_subtypes_onscreen_name_override_', 'ancillaries_onscreen_name_')) or (k.startswith('character_skills_localised_name_') and '_skill_innate_' in k)}
+labels = {k: v for k, v in all_labels.items() if k.startswith(('names_name_', 'agent_subtypes_onscreen_name_override_', 'ancillaries_onscreen_name_')) or (k.startswith('character_skills_localised_name_') and (k.removeprefix('character_skills_localised_name_') in background_skills or '_skill_innate_' in k))}
 # Keep referenced label aliases, without copying unrelated prose or tables.
 pending = list(labels.values())
 while pending:
@@ -76,7 +79,7 @@ def trait_rules_for(source):
 
 data = {
     'version': '9.0.6', 'source': f'https://github.com/Shazbot/WH3-Dump/tree/{SOURCE}',
-    'labels': labels,
+    'labels': labels, 'backgroundSkills': sorted(background_skills),
     # Non-generated character types include legendary and other unique/scripted characters.
     'protectedSubtypes': [r['key'] for r in db('agent_subtypes') if r['auto_generate'] == 'false' or r['recruitment_category'] == 'legendary_lords'],
     'regularSubtypes': [r['key'] for r in db('agent_subtypes') if r['auto_generate'] == 'true' and r['recruitment_category'] != 'legendary_lords'],

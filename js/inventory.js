@@ -22,6 +22,7 @@
     const includes = rules.filter(r => !r[3]), excludes = rules.filter(r => r[3]);
     return (!includes.length || includes.some(matches)) && !excludes.some(matches);
   }
+  function isMount(key) { return global.TwGameData?.items?.[key]?.category === 'mount' || /_anc_mount_/.test(key); }
   function allowedItems(model) {
     const data = global.TwGameData;
     if (!data || data.version !== '9.0.6') return [];
@@ -30,7 +31,7 @@
     return Object.keys(data.items).filter(key => {
       // Generated addability facts are unchanged between the two pinned builds.
       const item = data.items[key];
-      return item.pool && inFactionSet(data, item.pool, model.playerFaction);
+      return !isMount(key) && item.pool && inFactionSet(data, item.pool, model.playerFaction);
     });
   }
   function read(model) {
@@ -109,5 +110,5 @@
     }
     return errors;
   }
-  global.TwInventory = { MAX_ADDITIONS, read, allowedItems, inFactionSet, plan, appendStrings, verify, uint };
+  global.TwInventory = { MAX_ADDITIONS, isMount, read, allowedItems, inFactionSet, plan, appendStrings, verify, uint };
 })(window);

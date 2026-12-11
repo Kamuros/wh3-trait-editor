@@ -172,7 +172,8 @@
     const { buf, dv, names, ascii, utf16 } = seg;
     const kindOfName = names.map(nameKind);
     const innate = new Set();
-    for (const [index, text] of ascii) if (CONFIG.innatePattern.test(text)) innate.add(index);
+    const background = new Set(global.TwGameData?.backgroundSkills || []);
+    for (const [index, text] of ascii) if (background.has(text) || CONFIG.innatePattern.test(text)) innate.add(index);
 
     const stats = {
       records: 0, partialRecords: 0, malformedRecords: 0, incompleteCompressed: 0,

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const Save = window.TwSave, Labels = window.TwLabels;
-  const EDITOR_BUILD = '2026.12.10';
+  const EDITOR_BUILD = '2026.12.11';
   const el = id => document.getElementById(id);
   const state = { model: null, fileName: '', fields: null, subtypeOrdinal: null, pools: new Map(), labels: new Map(), edits: new Map(), additions: new Map(), busy: false, exporting: false, downloadUrl: null, progressStage: '' };
   const hasChanges = () => state.edits.size > 0 || state.additions.size > 0;
@@ -24,7 +24,7 @@
       const finish = () => { clearTimeout(timer); script.onload = script.onerror = null; script.remove(); resolve(); };
       const timer = setTimeout(finish, 10000);
       script.onload = script.onerror = finish;
-      script.src = `js/game-data.js?v=20261210&retry=${Date.now()}`;
+      script.src = `js/game-data.js?v=20261211&retry=${Date.now()}`;
       document.head.appendChild(script);
     });
     catalogStatus();
@@ -140,7 +140,7 @@
     if (state.model.editBlockers.length) td.textContent = 'Read-only — see version notice';
     else if (ch.unclassified) td.textContent = 'Read-only — character type not verified';
     else if (!ch.innateKey) td.textContent = 'Read-only — no single innate trait to replace';
-    else if (!opts.some(o => o.key !== ch.innateKey)) td.textContent = 'No alternative found in this save';
+    else if (!opts.some(o => o.key !== ch.innateKey)) td.textContent = 'No eligible alternative available';
     else {
       const select = document.createElement('select'); select.setAttribute('aria-label', `New trait for ${Labels.character(state.labels, ch)}`);
       if (!opts.some(o => o.key === ch.innateKey)) {
@@ -188,7 +188,8 @@
   }
   function renderInventory() {
     const inv = state.model.inventory, groups = new Map(), query = el('inventory-search').value.trim().toLowerCase();
-    for (const item of inv.owned) {
+    const visibleItems = inv.owned.filter(item => !window.TwInventory.isMount(item.key));
+    for (const item of visibleItems) {
       if (!groups.has(item.key)) groups.set(item.key, { unequipped: 0, equipped: 0, owners: [] });
       const group = groups.get(item.key);
       if (item.owner) { group.equipped++; group.owners.push(Labels.character(state.labels, item.owner)); } else group.unequipped++;
@@ -201,8 +202,8 @@
       cell(row, group.unequipped); cell(row, group.equipped, group.owners.join(', ')); cell(row, state.additions.get(key) || 0); return row;
     });
     el('inventory-rows').replaceChildren(...rows);
-    const unequipped = inv.owned.filter(i => !i.owner).length;
-    el('inventory-summary').textContent = `${unequipped} unequipped item(s), ${inv.owned.length - unequipped} equipped. ${state.model.editBlockers.length ? 'Adding items is disabled; see the compatibility notice.' : `${inv.allowed.length} eligible drop types available to add.`}`;
+    const unequipped = visibleItems.filter(i => !i.owner).length;
+    el('inventory-summary').textContent = `${unequipped} unequipped item(s), ${visibleItems.length - unequipped} equipped. ${state.model.editBlockers.length ? 'Adding items is disabled; see the compatibility notice.' : `${inv.allowed.length} eligible drop types available to add.`}`;
     status('inventory-compatibility', [...state.model.editBlockers, ...inv.blockers].join(' '), inv.blockers.length ? 'error' : 'note');
     el('item-pending').replaceChildren(...[...state.additions].map(([key, count]) => {
       const li = document.createElement('li'); li.textContent = `${Labels.item(state.labels, key)} × ${count}`;
