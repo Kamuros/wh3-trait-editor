@@ -11,21 +11,29 @@ Open `index.html` locally, or visit the repository’s GitHub Pages site:
 https://kamuros.github.io/wh3-trait-editor/
 
 1. Choose a `.save` file. The editor reads the local player faction from the save and shows its regular active heroes and lords. Legendary and unique characters are excluded from trait editing. Characters without a recognised innate trait remain visible and read-only.
-2. English names, trait labels and item names load automatically. Language files are optional for another language or mod names.
-3. Choose new traits and/or queue inventory additions from the eligible faction drop list. Then **Verify and download edited save**.
+2. Choose **English** or **한국어** in the header. The editor uses your browser language by default.
+3. Choose new traits and/or queue inventory additions from the eligible faction drop list. Then **Verify & download copy**.
 4. Load the edited copy in game and check the trait and its effects. Save and reload before relying on it.
 
 Windows saves are normally under `%APPDATA%\The Creative Assembly\Warhammer3\save_games`.
 
-The default view excludes other factions, internal colonel records, and reserve/inactive records. Use **Include reserve / inactive records** to see additional records assigned to your faction. These may include recruitment candidates; their exact status is not inferred.
+The default view excludes other factions, internal colonel records, and reserve/inactive records. Use **Include reserves and inactive characters** to see additional records assigned to your faction. These may include recruitment candidates; their exact status is not inferred.
 
 Trait choices use the full version-matched vanilla database, filtered by the destination character's subtype, agent type, faction and subculture. They no longer need a donor character or an existing string-table key in an ABCB save. Missing keys are appended and verified during export. Scripted/zero-weight, fixed and unverified campaign/sex-restricted choices remain excluded. Both the interface and export API restrict edits to your faction.
+
+## 한국어
+
+[한국어 편집기 열기](https://kamuros.github.io/wh3-trait-editor/?lang=ko) · [English](https://kamuros.github.io/wh3-trait-editor/?lang=en)
+
+화면 상단에서 언어를 바꿔도 변경 사항과 실행 취소 기록은 유지됩니다. 특성 이름은 편집기에서 자체 번역한 것으로 게임 내 표현과 다를 수 있습니다. 캐릭터와 아이템 이름을 한국어로 표시하려면 저장 파일을 연 뒤 **게임 및 모드 번역 불러오기**에서 게임의 `data` 폴더에 있는 한국어 `local_*.pack`을 선택하세요.
+
+Switching languages preserves edits and undo history. The site keeps the selected language in the page URL. Korean starting trait labels are editor translations. Character, subtype and item names default to English until you import matching game text.
 
 ## Actual in-game names
 
 Saves store `names_name_...` references rather than displayed names. The editor now includes English name mappings and short labels from a pinned 9.0.6 game-data extract. Standard names resolve automatically; all 50 active names in the larger supplied sample resolve without selecting a language file. See [data sources and eligibility rules](docs/game-data.md).
 
-For another language or mod names, expand **Optional: another language or mod names** and select your `local_*.pack` from `Steam/steamapps/common/Total War WARHAMMER III/data`, or exported localisation files. Imported entries override the built-in English labels. Custom names explicitly stored in the save take priority.
+For another language or mod names, expand **Import game or mod translations** and select your `local_*.pack` from `Steam/steamapps/common/Total War WARHAMMER III/data`, or exported localisation files. Imported entries override the built-in labels in either language. Custom names explicitly stored in the save take priority.
 
 Supported inputs:
 
@@ -41,7 +49,7 @@ Language data stays in memory for the current page session. Explicit custom-name
 
 ## Inventory
 
-The inventory view lists unequipped copies and equipment held by your faction's characters, including legendary characters. Mounts are hidden and cannot be added; their existing records remain unchanged. Choose an eligible item and quantity, then **Add to pending changes**. Remove an individual queued item or use **Clear changes** to undo selections before exporting.
+The inventory view lists unequipped copies and equipment held by your faction's characters, including legendary characters. Mounts are hidden and cannot be added; their existing records remain unchanged. Choose an eligible item and quantity, then **Add**. Remove an individual queued item or use **Clear** to undo selections before exporting.
 
 The add list uses vanilla 9.0.6 random-drop flags (generated addability is unchanged from 9.0.5) and faction/culture restrictions, including universal drops. It excludes unique/legendary, quest-only, mount, restricted-ownership and unsupported items. Not every follower is a random drop, so this is intentionally a subset. Mods may change eligibility. New copies go into the unequipped inventory; existing equipment is untouched. Add at most 100 items per export.
 
@@ -53,7 +61,7 @@ Writing is enabled for `v9.0.5 Build 51143.4399233` and `v9.0.6 Build <numeric i
 
 **9.0.6 database installed:** pinned to `ca81f8b34baa6d0ae277197497ec29162ac58b41`. Trait choices now apply database node-set and node restrictions: Tomb King Wise is restricted to Tomb Kings, and Tomb Heralds use the melee-only Weapon Master variant. The temporary blanket exclusion is removed. 9.0.6 writing is enabled with database eligibility, structural checks and mandatory export verification. See the [database diff and remaining validation](docs/patch-9.0.6.md#verified-906-database-installed).
 
-The header reports whether the English catalog actually loaded. If it failed, opening a save retries it once; editing stays disabled if eligibility data is unavailable. If names remain unresolved, expand **Name diagnostics**: it distinguishes missing readable name fields from untranslated keys and offers a local JSON report. A translation file cannot fix an unread name record. Reports are not sent automatically.
+If the game catalog fails to load, the editor shows an error and retries once when you open a save. Editing stays disabled if eligibility data is unavailable. If names remain unresolved, expand **Name diagnostics**: it distinguishes missing readable name fields from untranslated keys and offers a local JSON report. A translation file cannot fix an unread name record. Reports are not sent automatically.
 
 Export shows progress beside the button and keeps a **Download again** link until you change selections. Success confirms the file was prepared and download requested, not that the browser saved it to disk. Close the game before copying an edited save, keep backups, and consider cloud-sync conflicts. Selections exist only in the current tab.
 
@@ -83,7 +91,7 @@ node tests/eligibility-security.cjs
 node tests/full-pools.cjs
 ```
 
-With Playwright and Chromium already installed in a test environment, `node tests/browser-names.cjs` checks automatic English names, catalog failure/retry, missing-name diagnostics and 9.0.6 verified trait download using synthetic saves. No browser dependency is shipped with the editor.
+With Playwright and Chromium already installed in a test environment, `node tests/browser-names.cjs` checks automatic English names, Korean search and translation overrides, catalog failure/retry, missing-name diagnostics and 9.0.6 verified trait download using synthetic saves. No browser dependency is shipped with the editor.
 
 Tests use synthetic fixtures, including compressed/uncompressed language packs, Unicode, name translation, current faction ownership, transferred characters, reserves and malformed data. The supplied real saves were additionally checked locally. The larger sample passes a combined trait/inventory export with a new string key and full byte verification. See the [inventory investigation and before/after comparison](docs/inventory-format.md). No user save or imported language file is included in the repository; bundled English labels come from the documented public source.
 

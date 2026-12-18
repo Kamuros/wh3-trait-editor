@@ -12,10 +12,17 @@ mod._compile(fs.readFileSync(file,'utf8').split('(async()=>{')[0]+'\nmodule.expo
  const alternatives=await page.locator('#rows select').first().evaluate(e=>[...e.options].map(o=>o.value).filter(v=>v!==e.value));
  for(let i=0;i<10;i++){await page.locator('#rows select').first().selectOption(alternatives[i%2]);await page.locator('#add-item').click();}
  const pending=await page.locator('#pending').innerText();assert.match(pending,/10 item addition/);
+ const selected=await page.locator('#rows select').first().inputValue();
+ await page.locator('#ui-language').selectOption('ko');
+ assert.equal(await page.locator('#rows select').first().inputValue(),selected);
+ assert.match(await page.locator('#pending').innerText(),/특성 변경 1건 · 아이템 추가 10개/);
+ assert.match(await page.locator('#item-pending').innerText(),/삭제/);
+ await page.locator('#ui-language').selectOption('en');
+ assert.equal(await page.locator('#pending').innerText(),pending);
  for(let i=0;i<20;i++)await page.locator('#undo').click();assert.match(await page.locator('#pending').innerText(),/No changes/);
  for(let i=0;i<20;i++)await page.locator('#redo').click();assert.equal(await page.locator('#pending').innerText(),pending);
  await page.locator('#reset').click();await page.locator('#undo').click();assert.equal(await page.locator('#pending').innerText(),pending);
- await page.getByText('Review all pending changes',{exact:true}).click();
+ await page.getByText('Review changes',{exact:true}).click();
  const logEvent=page.waitForEvent('download');await page.locator('#export-log').click();const log=JSON.parse(fs.readFileSync(await (await logEvent).path(),'utf8'));assert.equal(log.length,2);
  await page.locator('#item-search').fill('talisman_of_preservation');assert.equal(await page.locator('#item-choice option').count(),1);
  let saveDownloads=0;page.on('download',d=>{if(d.suggestedFilename().endsWith('.save'))saveDownloads++;});
@@ -23,7 +30,7 @@ mod._compile(fs.readFileSync(file,'utf8').split('(async()=>{')[0]+'\nmodule.expo
  await page.locator('#build').click();await page.locator('#cancel-job').click();await page.waitForFunction(()=>document.querySelector('#export-status').textContent.includes('Cancelled'));
  assert.equal(saveDownloads,0);assert.equal(await page.locator('#pending').innerText(),pending);await page.unroute('**/js/worker.js?*');
  const downloadEvent=page.waitForEvent('download');await page.locator('#build').click();const download=await downloadEvent;
- assert.equal(download.suggestedFilename(),'history_edited.save');assert.match(await page.locator('#export-status').innerText(),/save_games/);
+ assert.equal(download.suggestedFilename(),'history_edited.save');assert(await page.locator('#restore').isVisible());await page.locator('#restore summary').click();assert.match(await page.locator('#restore').innerText(),/save_games/);
  await page.locator('#file').setInputFiles({name:'result.save',mimeType:'application/octet-stream',buffer:fs.readFileSync(await download.path())});
  await page.waitForFunction(()=>document.querySelector('#status').textContent==='Loaded result.save.');
  assert.match(await page.locator('#inventory-summary').innerText(),/11 unequipped/);assert.match(await page.locator('#pending').innerText(),/No changes/);assert(await page.locator('#undo').isDisabled());assert.deepEqual(errors,[]);

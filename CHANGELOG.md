@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-12-18
+
+- Simplify the save picker, status messages and change review. Keep help and technical details collapsed.
+- Add English and Korean interface switching, Korean starting trait labels and localized search. Imported game text takes priority.
+- Show the trait selector and inventory counts without horizontal scrolling on phones.
+- Test Korean browser defaults, translation overrides, mobile layout and undo history across language changes.
+
 ## 1.1.2 — 2026-12-11
 
 - Fix campaigns incorrectly opening read-only with zero characters after exceeding the newly introduced 16-million-node cap. Parser work is now bounded by actual encoded data size and the existing expansion ceiling.

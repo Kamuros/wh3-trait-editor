@@ -1,12 +1,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const {fixture}=require('./fixtures/names.cjs');const ctx=vm.createContext({TextDecoder});ctx.window=ctx;
-for(const f of ['game-data','localisation','esf','inventory','savefile'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx);
+for(const f of ['game-data','traits-ko','localisation','esf','inventory','savefile'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),ctx);
 const {TwSave:S,TwGameData:D,TwInventory:I,TwLabels:L}=ctx;
 (async()=>{
  const regular=new Set(D.regularSubtypes),owners=Object.entries(D.factions);let contexts=0;
  for(const patch of ['9.0.5','9.0.6']){
   const all=patch==='9.0.5'?D.traitRules905:D.traitRules;
   for(const [subtype,rules] of Object.entries(all)){
+   for(const [key] of rules) {
+    const label=L.trait(new Map(),key);
+    assert.match(ctx.TwKoreanTraits[label],/[가-힣]/,label);
+   }
    if(!regular.has(subtype))continue;
    const seen=new Set();
    for(const [key,agent,faction,culture,nodeFaction,nodeCulture] of rules){

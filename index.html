@@ -5,117 +5,130 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WH3 · Faction traits and inventory</title>
-  <link rel="stylesheet" href="style.css?v=112">
+  <title data-ko="WH3 · 선천적 특성과 보유 아이템">WH3 · Traits and inventory</title>
+  <link rel="stylesheet" href="style.css?v=120">
 </head>
 <body>
   <header>
-    <p class="eyebrow">TOTAL WAR: WARHAMMER III</p>
-    <h1>Your faction’s traits and inventory</h1>
-    <p>Choose a save, review your characters, and download an edited copy. Files stay in your browser.</p>
-    <p class="note">Supported write paths: 9.0.5 Build 51143.4399233 and 9.0.6. Automated structural tests: 11 December 2026. In-game validation for 9.0.6 is pending. Unknown patches open read-only.</p>
-    <p id="catalog-status" role="status">Editor 1.1.2 · Checking English name data…</p>
+    <div>
+      <p class="eyebrow">TOTAL WAR: WARHAMMER III</p>
+      <h1 data-ko="선천적 특성과 보유 아이템">Traits and inventory</h1>
+    </div>
+    <label class="locale">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/></svg>
+      <select id="ui-language" aria-label="Interface language" data-ko-aria="화면 언어">
+        <option value="en" lang="en">English</option><option value="ko" lang="ko">한국어</option>
+      </select>
+    </label>
   </header>
   <main>
-    <section class="card">
-      <h2>1. Open your save</h2>
-      <p class="note">Keep the original as a backup. Edited saves still need to be checked in game. Windows save folder: <code>%APPDATA%\The Creative Assembly\Warhammer3\save_games</code>.</p>
+    <section class="card load" aria-label="Open save" data-ko-aria="저장 파일 열기">
       <label class="drop" id="drop">
-        <input type="file" id="file" accept=".save">
-        <span>Choose a .save file or drop it here</span>
+        <input type="file" id="file" accept=".save" class="sr-only">
+        <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V8a2 2 0 0 1 2-2h8l3 3h10a2 2 0 0 1 2 2v2M3 13h26l-3 13H6z"/><path d="M16 23v-7m-3 3 3-3 3 3"/></svg>
+        <span class="choose" data-ko="저장 파일 열기">Open save</span>
+        <span class="drop-hint" data-ko="또는 .save 파일을 여기에 놓으세요">or drop a .save file here</span>
       </label>
-      <div id="progress" hidden><progress id="load-meter" max="1" value="0" aria-label="Loading progress"></progress><span id="progress-label" role="status"></span></div>
+      <div id="progress" hidden><progress id="load-meter" max="1" value="0" aria-label="Loading" data-ko-aria="불러오는 중"></progress><span id="progress-label" role="status"></span></div>
       <p id="status" role="status"></p>
-      <button id="cancel-job" type="button" hidden>Cancel current task</button>
+      <p id="catalog-status" role="status"></p>
+      <div class="meta">
+        <span data-ko="파일은 브라우저에서만 처리됩니다. 원본은 따로 보관하세요.">Files stay in your browser. Keep the original as a backup.</span>
+        <details id="help">
+          <summary data-ko="저장 경로 및 지원 버전">Save folder &amp; versions</summary>
+          <code>%APPDATA%\The Creative Assembly\Warhammer3\save_games</code>
+          <p data-ko="9.0.5 빌드 51143.4399233 및 9.0.6 지원. 그 외 버전은 읽기 전용입니다.">9.0.5 build 51143.4399233 and 9.0.6 supported. Other versions open read-only.</p>
+          <p data-ko="게임 내 검증은 아직 완료되지 않았습니다.">In-game validation is pending.</p>
+        </details>
+      </div>
+      <button id="cancel-job" type="button" hidden data-ko="취소">Cancel</button>
     </section>
     <section class="card" id="summary-section" hidden>
-      <p class="eyebrow">YOUR FACTION</p>
-      <h2 id="faction-name"></h2>
-      <div id="summary"></div>
+      <div class="heading"><h2 id="faction-name"></h2><span id="summary"></span></div>
       <p id="compatibility" role="status"></p>
       <details id="language-panel">
-        <summary>Optional: another language or mod names</summary>
-        <p>English names and labels for game version 9.0.6 are included and load automatically. To override them, select your language’s <code>local_*.pack</code> from the game’s <code>data</code> folder, or a mod’s <code>.pack</code>, exported <code>.loc</code> or localisation <code>.tsv</code> files. These optional files stay on your device and must be selected again after refreshing.</p>
-        <label class="field">Optional language files <input type="file" id="language" accept=".pack,.loc,.tsv" multiple></label>
-        <p id="language-status" role="status">Built-in English names are ready. No language file is required for standard game characters.</p>
+        <summary data-ko="게임 및 모드 번역 불러오기">Import game or mod translations</summary>
+        <p class="note" data-ko="캐릭터와 아이템 이름을 한국어로 보려면 게임의 data 폴더에서 한국어 local_*.pack을 선택하세요. 게임 번역이 편집기 번역보다 우선합니다.">Select a local_*.pack from the game’s data folder for translated names and items. Imported text takes priority.</p>
+        <label class="field"><span data-ko="번역 파일 (.pack, .loc, .tsv)">Language files (.pack, .loc, .tsv)</span><input type="file" id="language" accept=".pack,.loc,.tsv" multiple></label>
+        <p id="language-status" role="status"></p>
       </details>
     </section>
     <section class="card" id="edit-section" hidden>
-      <h2>2. Choose traits</h2>
+      <div class="heading"><h2 data-ko="선천적 특성">Starting traits</h2><a href="#inventory-section" data-ko="보유 아이템 ↓">Inventory ↓</a></div>
       <div class="filters">
-        <label>Characters <select id="role"><option value="all">Heroes and lords</option><option value="heroes">Heroes</option><option value="lords">Lords</option></select></label>
-        <label>Search <input type="search" id="search" placeholder="Character, type, or trait"></label>
-        <label class="check"><input type="checkbox" id="inactive"> Include reserve / inactive records</label>
+        <label><span data-ko="유형">Role</span><select id="role"><option value="all" data-ko="전체">All</option><option value="heroes" data-ko="영웅">Heroes</option><option value="lords" data-ko="군주">Lords</option></select></label>
+        <label class="grow"><span data-ko="검색">Search</span><input type="search" id="search" placeholder="Name, type or trait" data-ko-placeholder="이름, 유형 또는 특성"></label>
+        <label class="check"><input type="checkbox" id="inactive"><span data-ko="예비 및 비활성 캐릭터 포함">Include reserves and inactive characters</span></label>
       </div>
-      <p class="note">Only your faction’s regular characters are listed. Legendary and unique characters are excluded and cannot be edited. Choices come from the game database for your save version, filtered by character type and faction. A trait does not need to have appeared elsewhere in the save. Scripted, fixed and unverified restricted choices are excluded.</p>
       <p id="name-coverage" role="status"></p>
-      <a id="language-link" href="#language-panel" hidden>Add translations for unresolved mod names</a>
-      <p class="note">“Approximate” labels are derived from game IDs and may differ from the in-game wording. Matching language files provide the game’s labels.</p>
+      <a id="language-link" href="#language-panel" hidden data-ko="번역 불러오기">Import translations</a>
       <details id="name-diagnostics-panel" hidden>
-        <summary>Name diagnostics</summary>
-        <p class="note">Distinguishes unread name fields from missing translations. The downloadable report contains version information, counts and up to ten unresolved name-key examples. It does not include the save file or custom name text, and is not sent anywhere automatically.</p>
+        <summary data-ko="이름 진단">Name diagnostics</summary>
         <pre id="name-diagnostics"></pre>
-        <button id="download-name-diagnostics" type="button" class="secondary">Download name diagnostics</button>
+        <button id="download-name-diagnostics" type="button" class="secondary" data-ko="진단 결과 다운로드">Download diagnostics</button>
       </details>
       <p id="table-note" role="status"></p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Character traits"><table>
-        <thead><tr><th>Character</th><th>Character type</th><th>Current trait</th><th>Change to</th></tr></thead>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Character traits" data-ko-aria="캐릭터 특성"><table>
+        <thead><tr><th data-ko="캐릭터">Character</th><th data-ko="유형">Type</th><th data-ko="현재 특성">Current trait</th><th data-ko="변경할 특성">Change to</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
     </section>
     <section class="card" id="inventory-section" hidden>
-      <h2>3. Inventory</h2>
-      <p id="inventory-summary" role="status"></p>
-      <p class="note">See unequipped items and equipment held by your faction’s characters, including legendary characters. Mounts are hidden. Adding items puts new copies in the unequipped inventory; it does not change anyone’s equipment.</p>
-      <label class="field">Search owned items <input id="inventory-search" type="search" placeholder="Item name or type"></label>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Faction inventory"><table>
-        <thead><tr><th>Item</th><th>Type</th><th>Unequipped</th><th>Equipped</th><th>To add</th></tr></thead>
+      <div class="heading"><h2 data-ko="보유 아이템">Inventory</h2><span id="inventory-summary" role="status"></span></div>
+      <input id="inventory-search" type="search" aria-label="Search owned items" data-ko-aria="보유 아이템 검색" placeholder="Search owned items" data-ko-placeholder="보유 아이템 검색">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Faction inventory" data-ko-aria="세력 보유 아이템"><table>
+        <thead><tr><th data-ko="아이템">Item</th><th data-ko="분류">Type</th><th data-ko="미장착">Unequipped</th><th data-ko="장착 중">Equipped</th><th data-ko="추가 예정">To add</th></tr></thead>
         <tbody id="inventory-rows"></tbody>
       </table></div>
-      <h3>Add eligible items</h3>
-      <p class="note">The list uses version-matched vanilla random-drop pools for your faction, including universal drops. Unique, legendary, quest-only, mount and unsupported items are excluded. Mods may change these rules. Up to 100 items can be added per export.</p>
       <p id="inventory-compatibility" role="status"></p>
-      <div class="filters">
-        <label>Item type <select id="item-type"><option value="all">All types</option><option value="follower">Followers</option><option value="banner">Banners</option><option value="weapon">Weapons</option><option value="armour">Armour</option><option value="talisman">Talismans</option><option value="enchanted_item">Enchanted items</option><option value="arcane_item">Arcane items</option></select></label>
-        <label>Find an item <input id="item-search" type="search" placeholder="Item name or game key"></label>
-        <label class="item-choice">Item <select id="item-choice"></select></label>
-        <label>Quantity <input id="item-quantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" aria-describedby="item-status"></label>
-        <button id="add-item" type="button">Add to pending changes</button>
+      <div id="add-controls">
+        <h3 data-ko="아이템 추가">Add items</h3>
+        <div class="filters">
+          <label><span data-ko="분류">Type</span><select id="item-type"><option value="all" data-ko="전체">All types</option><option value="follower" data-ko="추종자">Followers</option><option value="banner" data-ko="군기">Banners</option><option value="weapon" data-ko="무기">Weapons</option><option value="armour" data-ko="갑옷">Armour</option><option value="talisman" data-ko="부적">Talismans</option><option value="enchanted_item" data-ko="마법 부여 아이템">Enchanted items</option><option value="arcane_item" data-ko="비전 아이템">Arcane items</option></select></label>
+          <label><span data-ko="검색">Search</span><input id="item-search" type="search" placeholder="Item name or key" data-ko-placeholder="아이템 이름 또는 키"></label>
+          <label class="grow"><span data-ko="획득 가능한 아이템">Eligible item</span><select id="item-choice"></select></label>
+          <label><span data-ko="수량">Quantity</span><input id="item-quantity" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" aria-describedby="item-status"></label>
+          <button id="add-item" type="button" data-ko="추가">Add</button>
+        </div>
+        <p id="item-status" role="status"></p>
+        <ul id="item-pending" aria-label="Pending additions" data-ko-aria="추가 예정 아이템"></ul>
       </div>
-      <p id="item-status" role="status" aria-live="polite"></p>
-      <ul id="item-pending" aria-label="Pending inventory additions"></ul>
     </section>
     <section class="card" id="export-section" hidden>
-      <h2>4. Download your edited save</h2>
-      <p id="pending" role="status"></p>
-      <p class="note">Close the game before copying the edited file into your saves folder. Keep a backup; Steam/cloud sync may replace files. Selections are held only in this tab and are lost on reload.</p>
-      <div id="export-progress" hidden>
-        <progress id="export-meter" max="1" value="0" aria-label="Current export stage"></progress>
-        <p id="export-progress-label"></p>
-        <p class="note">Working locally. Keep this tab open; large saves can take a minute or more.</p>
+      <div class="actions">
+        <p id="pending" role="status"></p>
+        <button id="undo" class="secondary" disabled data-ko="실행 취소">Undo</button>
+        <button id="redo" class="secondary" disabled data-ko="다시 실행">Redo</button>
+        <button id="reset" class="secondary" data-ko="초기화">Clear</button>
+        <button id="build" disabled data-ko="검증 후 사본 다운로드">Verify &amp; download copy</button>
       </div>
-      <button id="build" disabled>Verify and download edited save</button>
-      <button id="undo" disabled>Undo</button> <button id="redo" disabled>Redo</button>
-      <button id="reset" class="secondary">Clear changes</button>
-      <details><summary>Review all pending changes</summary><pre id="change-log"></pre><button id="export-log" disabled>Download edit log</button></details>
-      <p id="export-status" role="status" aria-live="polite" aria-atomic="true"></p>
-      <a id="download-again" hidden>Download again</a>
+      <details id="review"><summary data-ko="변경 사항 확인">Review changes</summary><ul id="change-log"></ul><button id="export-log" disabled class="secondary" data-ko="변경 내역 다운로드">Download edit log</button></details>
+      <div id="export-progress" hidden>
+        <progress id="export-meter" max="1" value="0" aria-label="Export progress" data-ko-aria="저장 진행률"></progress>
+        <p id="export-progress-label" role="status"></p>
+      </div>
+      <p id="export-status" role="status"></p>
+      <a id="download-again" hidden data-ko="다시 다운로드">Download again</a>
+      <details id="restore" hidden>
+        <summary data-ko="게임에서 불러오는 방법">How to load the copy</summary>
+        <p data-ko="게임을 종료한 뒤 사본을 아래 폴더에 넣고 게임에서 불러오세요. Steam 클라우드가 파일을 덮어쓸 수 있습니다.">Close the game, copy the download here and load it in game. Steam Cloud may overwrite saves.</p>
+        <code>%APPDATA%\The Creative Assembly\Warhammer3\save_games</code>
+      </details>
     </section>
-    <details class="card" id="technical-section" hidden>
-      <summary>Technical details</summary>
-      <p>Use these details when reporting a problem. Changing the grouping clears pending edits.</p>
-      <label class="field">Advanced: character-type field <select id="subtype-field"></select></label>
+    <details id="technical-section" hidden>
+      <summary data-ko="기술 정보">Technical details</summary>
       <pre id="diagnostics"></pre>
     </details>
   </main>
-  <footer>Unofficial fan tool. Not affiliated with Creative Assembly, SEGA or Games Workshop.</footer>
+  <footer><span data-ko="비공식 팬 도구입니다. Creative Assembly, SEGA 및 Games Workshop과 관련이 없습니다.">Unofficial fan tool. Unaffiliated with Creative Assembly, SEGA or Games Workshop.</span><span id="version"></span></footer>
   <script src="js/vendor/fzstd.js" integrity="sha384-j11FJIL1HatEZOwEloCeZcNzDESMGs1ncTc2Kt0LgG0QpBU7lZHgyGU0Mif1OHeH"></script>
   <script src="js/game-data.js?v=112"></script>
+  <script src="js/traits-ko.js?v=120"></script>
   <script src="js/localisation.js?v=112"></script>
   <script src="js/lzma.js?v=112"></script>
   <script src="js/esf.js?v=112"></script>
   <script src="js/inventory.js?v=112"></script>
   <script src="js/savefile.js?v=112"></script>
-  <script src="js/app.js?v=112"></script>
+  <script src="js/app.js?v=120"></script>
 </body>
 </html>

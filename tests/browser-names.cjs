@@ -11,8 +11,9 @@ const root = path.resolve(__dirname, '..');
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/`, browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   try {
-    for (const scenario of ['normal', 'retry', 'failed', 'absent', 'unknown', '9.0.6']) {
-      const page = await browser.newPage(), errors = [], requests = [];
+    for (const scenario of ['normal', 'retry', 'failed', 'absent', 'unknown', '9.0.6', 'ko']) {
+      const korean = scenario === 'ko';
+      const page = await browser.newPage({locale: korean ? 'ko-KR' : 'en-US'}), errors = [], requests = [];
       page.on('pageerror', e => errors.push(e.message)); page.on('request', r => requests.push(r.url()));
       let catalogRequests = 0;
       await page.route('**/js/game-data.js?*', route => {
@@ -21,13 +22,41 @@ const root = path.resolve(__dirname, '..');
       });
       await page.goto(base);
       if (['retry', 'failed'].includes(scenario)) assert.match(await page.locator('#catalog-status').innerText(), /failed to load/);
-      await page.locator('#file').setInputFiles({ name: 'synthetic.save', mimeType: 'application/octet-stream', buffer: fixture(scenario === '9.0.6' ? 'v9.0.6 Build 999' : undefined, scenario) });
-      await page.waitForFunction(() => document.getElementById('status').textContent.startsWith('Loaded'));
+      await page.locator('#file').setInputFiles({ name: 'synthetic.save', mimeType: 'application/octet-stream', buffer: fixture(korean || scenario === '9.0.6' ? 'v9.0.6 Build 999' : undefined, scenario) });
+      await page.waitForSelector('#rows tr');
+      if (korean) {
+        assert.equal(await page.locator('html').getAttribute('lang'), 'ko');
+        assert.match(await page.locator('#rows').innerText(), /교활함/);
+        await page.locator('#search').fill('교활함');
+        assert.equal(await page.locator('#rows tr').count(), 1);
+        await page.locator('#ui-language').selectOption('en');
+        assert.equal(await page.locator('#rows tr').count(), 1);
+        await page.locator('#ui-language').selectOption('ko');
+        await page.locator('#search').fill('');
+        await page.locator('#language-panel summary').click();
+        const text = [
+          'names_name_2051207878\t로데리카',
+          'character_skills_localised_name_wh2_main_skill_innate_all_cunning\t게임 번역',
+          'ancillaries_onscreen_name_wh_main_anc_talisman_talisman_of_preservation\t보존의 부적'
+        ].join('\n');
+        await page.locator('#language').setInputFiles({name:'ko.tsv',mimeType:'text/tab-separated-values',buffer:Buffer.from(text)});
+        await page.waitForSelector('#language-status.ok');
+        assert.match(await page.locator('#rows').innerText(), /로데리카/);
+        assert.match(await page.locator('#rows').innerText(), /게임 번역/);
+        assert.match(await page.locator('#inventory-rows').innerText(), /보존의 부적/);
+        await page.setViewportSize({width:320, height:800});
+        assert(await page.evaluate(() => [...document.querySelectorAll('.table-wrap')].every(e => e.scrollWidth <= e.clientWidth)));
+        await page.locator('#ui-language').selectOption('en');
+        assert.match(page.url(), /lang=en/);
+      }
+      assert.match(await page.locator('#status').innerText(), /^Loaded/);
       assert.equal(await page.locator('#rows tr').count(), 2);
       assert.equal(await page.locator('#inventory-rows tr').count(), 1);
       assert(!/mount|skeletal steed/i.test(await page.locator('#inventory-rows').innerText()));
       assert.match(await page.locator('#inventory-summary').innerText(), /1 unequipped/);
-      if (['normal', 'retry', '9.0.6'].includes(scenario)) {
+      if (korean) {
+        assert.match(await page.locator('#rows').innerText(), /로데리카/);
+      } else if (['normal', 'retry', '9.0.6'].includes(scenario)) {
         assert.match(await page.locator('#rows tr').first().innerText(), /Roderika Barrichmere/);
         assert(await page.locator('#name-diagnostics-panel').isHidden());
       } else {
@@ -53,7 +82,8 @@ const root = path.resolve(__dirname, '..');
         assert.equal(await page.locator('#rows img').count(), 0); assert.equal(await page.evaluate(() => window.injected), undefined);
       }
       if (scenario === '9.0.6') {
-        assert.match(await page.locator('#compatibility').innerText(), /writing is enabled/);
+        assert.equal(await page.locator('#compatibility').innerText(), '');
+        assert.equal(await page.locator('#rows select:enabled').count(), 2);
         await page.locator('#rows select').first().selectOption('wh2_main_skill_innate_all_disciplined');
         assert(!(await page.locator('#build').isDisabled()));
         const pending = page.waitForEvent('download'); await page.locator('#build').click();
@@ -66,8 +96,15 @@ const root = path.resolve(__dirname, '..');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
       assert(requests.every(url => url.startsWith(base))); assert.deepEqual(errors, []);
+      if (korean) {
+        await page.goto(base + '?lang=ko');
+        await page.locator('#file').setInputFiles({name:'new.save', mimeType:'application/octet-stream', buffer:fixture('v10.0.0 Build 1')});
+        await page.waitForSelector('#compatibility.error');
+        assert.match(await page.locator('#compatibility').innerText(), /읽기 전용/);
+        assert(await page.locator('#build').isHidden());
+      }
       await page.close();
     }
-    console.log('PASS: browser names, catalog retry/failure, inventory fallback, missing fields vs translations, diagnostic download, 9.0.6 verified download, mobile reflow, no storage or external requests');
+    console.log('PASS: Korean detection, search and game overrides, browser names, catalog retry/failure, inventory fallback, missing fields vs translations, diagnostic download, 9.0.6 verified download, mobile reflow, no storage or external requests');
   } finally { await browser.close(); await new Promise(r => server.close(r)); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
